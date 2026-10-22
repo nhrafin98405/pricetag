@@ -3,6 +3,10 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\Admin\HomepageSectionController;
+use App\Http\Controllers\Admin\HomepageBannerController;
+use App\Http\Controllers\Store\HomeController;
+use App\Http\Controllers\Admin\CategoryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -10,9 +14,11 @@ use App\Http\Controllers\Admin\UserManagementController;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])
+    ->name('home');
+
+Route::view('/cart.html', 'store.cart')->name('store.cart');
+Route::view('/empty-cart.html', 'store.empty-cart')->name('store.empty-cart');
 
 /*
 |--------------------------------------------------------------------------
@@ -39,6 +45,22 @@ Route::prefix('admin')
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('dashboard');
+
+        Route::resource('homepage-sections', HomepageSectionController::class)
+            ->except(['show']);
+
+        Route::resource('homepage-banners', HomepageBannerController::class)
+            ->except(['show']);
+
+        Route::resource(
+            'homepage-section-items',
+            \App\Http\Controllers\Admin\HomepageSectionItemController::class
+        )->except(['show']);
+
+        Route::resource('categories', CategoryController::class)
+            ->except(['show']);
+
+            
     });
 
 

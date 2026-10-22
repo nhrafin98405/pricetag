@@ -43,226 +43,226 @@
 								<a class="nav-link dropdown-toggle dropdown-toggle-nocaret" data-bs-toggle="dropdown" href="javascript:;"><i class='bx bx-grid-alt'></i></a>
 								<div class="dropdown-menu dropdown-menu-end p-0">
 									<div class="app-container p-2 my-2">
-									  <div class="row gx-0 gy-2 row-cols-3 justify-content-center p-2">
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/slack.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Slack</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/behance.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Behance</p>
-											  </div>
-											  </div>
-										  </a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												<img src="assets/images/app/google-drive.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Dribble</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/outlook.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Outlook</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/github.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">GitHub</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/stack-overflow.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Stack</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/figma.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Stack</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/twitter.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Twitter</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/google-calendar.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Calendar</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/spotify.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Spotify</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/google-photos.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Photos</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/pinterest.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Photos</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/linkedin.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">linkedin</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/dribble.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Dribble</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/youtube.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">YouTube</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/google.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">News</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/envato.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Envato</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-										 <div class="col">
-										  <a href="javascript:;">
-											<div class="app-box text-center">
-											  <div class="app-icon">
-												  <img src="assets/images/app/safari.png" width="30" alt="">
-											  </div>
-											  <div class="app-name">
-												  <p class="mb-0 mt-1">Safari</p>
-											  </div>
-											  </div>
-											</a>
-										 </div>
-				
-									  </div><!--end row-->
-				
+										<div class="row gx-0 gy-2 row-cols-3 justify-content-center p-2">
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/slack.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Slack</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/behance.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Behance</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/google-drive.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Dribble</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/outlook.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Outlook</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/github.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">GitHub</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/stack-overflow.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Stack</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/figma.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Stack</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/twitter.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Twitter</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/google-calendar.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Calendar</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/spotify.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Spotify</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/google-photos.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Photos</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/pinterest.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Photos</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/linkedin.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">linkedin</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/dribble.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Dribble</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/youtube.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">YouTube</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/google.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">News</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/envato.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Envato</p>
+														</div>
+													</div>
+												</a>
+											</div>
+											<div class="col">
+												<a href="javascript:;">
+													<div class="app-box text-center">
+														<div class="app-icon">
+															<img src="assets/images/app/safari.png" width="30" alt="">
+														</div>
+														<div class="app-name">
+															<p class="mb-0 mt-1">Safari</p>
+														</div>
+													</div>
+												</a>
+											</div>
+
+										</div><!--end row-->
+
 									</div>
 								</div>
 							</li>
@@ -286,7 +286,7 @@
 												</div>
 												<div class="flex-grow-1">
 													<h6 class="msg-name">Daisy Anderson<span class="msg-time float-end">5 sec
-												ago</span></h6>
+															ago</span></h6>
 													<p class="msg-info">The standard chunk of lorem</p>
 												</div>
 											</div>
@@ -297,7 +297,7 @@
 												</div>
 												<div class="flex-grow-1">
 													<h6 class="msg-name">New Orders <span class="msg-time float-end">2 min
-												ago</span></h6>
+															ago</span></h6>
 													<p class="msg-info">You have recived new orders</p>
 												</div>
 											</div>
@@ -309,7 +309,7 @@
 												</div>
 												<div class="flex-grow-1">
 													<h6 class="msg-name">Althea Cabardo <span class="msg-time float-end">14
-												sec ago</span></h6>
+															sec ago</span></h6>
 													<p class="msg-info">Many desktop publishing packages</p>
 												</div>
 											</div>
@@ -321,7 +321,7 @@
 												</div>
 												<div class="flex-grow-1">
 													<h6 class="msg-name">Account Created<span class="msg-time float-end">28 min
-												ago</span></h6>
+															ago</span></h6>
 													<p class="msg-info">Successfully created new email</p>
 												</div>
 											</div>
@@ -332,7 +332,7 @@
 												</div>
 												<div class="flex-grow-1">
 													<h6 class="msg-name">New Product Approved <span
-												class="msg-time float-end">2 hrs ago</span></h6>
+															class="msg-time float-end">2 hrs ago</span></h6>
 													<p class="msg-info">Your new product has approved</p>
 												</div>
 											</div>
@@ -344,7 +344,7 @@
 												</div>
 												<div class="flex-grow-1">
 													<h6 class="msg-name">Katherine Pechon <span class="msg-time float-end">15
-												min ago</span></h6>
+															min ago</span></h6>
 													<p class="msg-info">Making this the first true generator</p>
 												</div>
 											</div>
@@ -355,7 +355,7 @@
 												</div>
 												<div class="flex-grow-1">
 													<h6 class="msg-name">Your item is shipped <span class="msg-time float-end">5 hrs
-												ago</span></h6>
+															ago</span></h6>
 													<p class="msg-info">Successfully shipped your item</p>
 												</div>
 											</div>
@@ -367,7 +367,7 @@
 												</div>
 												<div class="flex-grow-1">
 													<h6 class="msg-name">New 24 authors<span class="msg-time float-end">1 day
-												ago</span></h6>
+															ago</span></h6>
 													<p class="msg-info">24 new authors joined last week</p>
 												</div>
 											</div>
@@ -379,7 +379,7 @@
 												</div>
 												<div class="flex-grow-1">
 													<h6 class="msg-name">Peter Costanzo <span class="msg-time float-end">6 hrs
-												ago</span></h6>
+															ago</span></h6>
 													<p class="msg-info">It was popularised in the 1960s</p>
 												</div>
 											</div>
@@ -602,7 +602,14 @@
 							<li>
 								<div class="dropdown-divider mb-0"></div>
 							</li>
-							<li><a class="dropdown-item d-flex align-items-center" href="javascript:;"><i class="bx bx-log-out-circle"></i><span>Logout</span></a>
+							<li>
+								<form method="POST" action="{{ route('logout') }}">
+									@csrf
+									<button type="submit" class="dropdown-item d-flex align-items-center">
+										<i class="bx bx-log-out-circle"></i>
+										<span>Logout</span>
+									</button>
+								</form>
 							</li>
 						</ul>
 					</div>
