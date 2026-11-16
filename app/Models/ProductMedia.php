@@ -15,8 +15,10 @@ class ProductMedia extends Model
     protected $fillable = [
         'product_id',
         'type',
+        'source_type',
         'disk',
         'file_path',
+        'external_url',
         'thumbnail',
         'title',
         'alt_text',
@@ -31,6 +33,7 @@ class ProductMedia extends Model
     protected function casts(): array
     {
         return [
+            'product_id' => 'integer',
             'file_size' => 'integer',
             'duration' => 'decimal:2',
             'sort_order' => 'integer',
@@ -41,7 +44,7 @@ class ProductMedia extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | Product
+    | Product Relationship
     |--------------------------------------------------------------------------
     */
 

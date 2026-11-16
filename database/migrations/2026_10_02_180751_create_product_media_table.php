@@ -25,31 +25,43 @@ return new class extends Migration
 
             /*
             |--------------------------------------------------------------------------
-            | Media Information
+            | Media Type and Source
             |--------------------------------------------------------------------------
             |
-            | Supported types:
-            | image
-            | video
+            | type:
+            | - image
+            | - video
+            |
+            | source_type:
+            | - upload  => Locally uploaded media
+            | - external => YouTube/Vimeo video URL
             |
             */
             $table->string('type', 20)
                 ->default('image')
                 ->index();
 
-            $table->string('disk', 50)
-                ->default('public');
-
-            $table->string('file_path');
+            $table->string('source_type', 20)
+                ->default('upload');
 
             /*
             |--------------------------------------------------------------------------
-            | Video Thumbnail
+            | Storage Information
             |--------------------------------------------------------------------------
-            |
-            | Mainly used for video preview/thumbnail.
-            | Can also be used for other media types if needed later.
-            |
+            */
+            $table->string('disk', 50)
+                ->default('public');
+
+            // Null for externally hosted videos.
+            $table->string('file_path')->nullable();
+
+            // Used for YouTube/Vimeo videos.
+            $table->string('external_url', 2048)->nullable();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Thumbnail
+            |--------------------------------------------------------------------------
             */
             $table->string('thumbnail')->nullable();
 
@@ -72,15 +84,14 @@ return new class extends Migration
             |--------------------------------------------------------------------------
             |
             | Duration is stored in seconds.
-            | Example:
-            | 12.50 = 12.5 seconds
+            | Example: 12.50 = 12.5 seconds
             |
             */
             $table->decimal('duration', 10, 2)->nullable();
 
             /*
             |--------------------------------------------------------------------------
-            | Display
+            | Display and Status
             |--------------------------------------------------------------------------
             */
             $table->unsignedInteger('sort_order')
@@ -101,7 +112,7 @@ return new class extends Migration
 
             /*
             |--------------------------------------------------------------------------
-            | Composite Indexes
+            | Indexes
             |--------------------------------------------------------------------------
             */
             $table->index(

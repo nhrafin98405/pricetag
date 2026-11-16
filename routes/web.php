@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\HomepageSectionController;
 use App\Http\Controllers\Admin\HomepageBannerController;
 use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductVariantController;
 
 /*
 |--------------------------------------------------------------------------
@@ -60,7 +62,14 @@ Route::prefix('admin')
         Route::resource('categories', CategoryController::class)
             ->except(['show']);
 
-            
+        Route::resource('attributes', \App\Http\Controllers\Admin\AttributeController::class)
+            ->except(['show']);
+
+        Route::resource('products.variants', ProductVariantController::class)
+            ->except(['show']);
+
+        Route::resource('products', ProductController::class)
+            ->except(['show']);
     });
 
 
