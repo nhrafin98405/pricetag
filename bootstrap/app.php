@@ -12,10 +12,18 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
+            // Custom middleware
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
             'super-admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+
+            // Spatie Permission middleware
+            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'customer.active' => \App\Http\Middleware\EnsureCustomerActive::class,
         ]);
     })
+
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();

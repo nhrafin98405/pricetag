@@ -26,6 +26,7 @@ class CouponSeeder extends Seeder
                 'minimum_quantity' => null,
                 'usage_limit' => 1000,
                 'usage_limit_per_customer' => 1,
+                'usage_count' => 0,
                 'is_first_order_only' => true,
                 'is_free_shipping' => false,
                 'individual_use' => true,
@@ -34,6 +35,12 @@ class CouponSeeder extends Seeder
                 'expires_at' => now()->addMonths(3),
                 'status' => true,
                 'sort_order' => 1,
+                'settings' => null,
+                'metadata' => [
+                    'seeded' => true,
+                    'environment' => 'development',
+                ],
+                'created_by' => $admin?->id,
             ],
 
             [
@@ -47,6 +54,7 @@ class CouponSeeder extends Seeder
                 'minimum_quantity' => null,
                 'usage_limit' => 500,
                 'usage_limit_per_customer' => 2,
+                'usage_count' => 0,
                 'is_first_order_only' => false,
                 'is_free_shipping' => false,
                 'individual_use' => false,
@@ -55,6 +63,12 @@ class CouponSeeder extends Seeder
                 'expires_at' => now()->addMonths(3),
                 'status' => true,
                 'sort_order' => 2,
+                'settings' => null,
+                'metadata' => [
+                    'seeded' => true,
+                    'environment' => 'development',
+                ],
+                'created_by' => $admin?->id,
             ],
 
             [
@@ -68,6 +82,7 @@ class CouponSeeder extends Seeder
                 'minimum_quantity' => null,
                 'usage_limit' => 300,
                 'usage_limit_per_customer' => 1,
+                'usage_count' => 0,
                 'is_first_order_only' => false,
                 'is_free_shipping' => false,
                 'individual_use' => false,
@@ -76,6 +91,12 @@ class CouponSeeder extends Seeder
                 'expires_at' => now()->addMonths(2),
                 'status' => true,
                 'sort_order' => 3,
+                'settings' => null,
+                'metadata' => [
+                    'seeded' => true,
+                    'environment' => 'development',
+                ],
+                'created_by' => $admin?->id,
             ],
 
             [
@@ -89,6 +110,7 @@ class CouponSeeder extends Seeder
                 'minimum_quantity' => null,
                 'usage_limit' => 1000,
                 'usage_limit_per_customer' => 3,
+                'usage_count' => 0,
                 'is_first_order_only' => false,
                 'is_free_shipping' => true,
                 'individual_use' => false,
@@ -97,20 +119,21 @@ class CouponSeeder extends Seeder
                 'expires_at' => now()->addMonths(3),
                 'status' => true,
                 'sort_order' => 4,
+                'settings' => null,
+                'metadata' => [
+                    'seeded' => true,
+                    'environment' => 'development',
+                ],
+                'created_by' => $admin?->id,
             ],
         ];
 
         foreach ($coupons as $couponData) {
-            Coupon::updateOrCreate(
-                [
-                    'code' => $couponData['code'],
-                ],
-                array_merge(
-                    $couponData,
-                    [
-                        'created_by' => $admin?->id,
-                    ]
-                )
+            $code = $couponData['code'];
+
+            Coupon::firstOrCreate(
+                ['code' => $code],
+                $couponData
             );
         }
     }

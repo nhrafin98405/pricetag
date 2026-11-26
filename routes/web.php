@@ -9,6 +9,11 @@ use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductVariantController;
+use App\Http\Controllers\Admin\CollectionController;
+use App\Http\Controllers\Admin\WarehouseController;
+use App\Http\Controllers\Admin\InventoryLocationController;
+use App\Http\Controllers\Admin\InventoryStockController;
+use App\Http\Controllers\Admin\CustomerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,7 +36,7 @@ Route::view('/empty-cart.html', 'store.empty-cart')->name('store.empty-cart');
 Route::get('/dashboard', function () {
     return view('dashboard');
 })
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'customer.active'])
     ->name('dashboard');
 
 /*
@@ -48,6 +53,25 @@ Route::prefix('admin')
             return view('admin.dashboard');
         })->name('dashboard');
 
+        Route::post('/customers/{customer}/resend-invitation', [
+            CustomerController::class,
+            'resendInvitation',
+        ])
+            ->middleware('permission:customers.manage')
+            ->whereNumber('customer')
+            ->name('customers.resend-invitation');
+
+        Route::resource('customers', CustomerController::class)
+            ->middlewareFor(['index', 'show'], 'permission:customers.view')
+            ->middlewareFor(['create', 'store'], 'permission:customers.create')
+            ->middlewareFor(['edit', 'update'], 'permission:customers.edit')
+            ->middlewareFor('destroy', 'permission:customers.manage');
+
+        Route::post('/customers/{customer}/activate', [CustomerController::class, 'activate'])
+            ->middleware('permission:customers.manage')
+            ->whereNumber('customer')
+            ->name('customers.activate');
+
         Route::resource('homepage-sections', HomepageSectionController::class)
             ->except(['show']);
 
@@ -62,7 +86,13 @@ Route::prefix('admin')
         Route::resource('categories', CategoryController::class)
             ->except(['show']);
 
+        Route::resource('collections', CollectionController::class)
+            ->except(['show']);
+
         Route::resource('attributes', \App\Http\Controllers\Admin\AttributeController::class)
+            ->except(['show']);
+
+        Route::resource('attributes.values', \App\Http\Controllers\Admin\AttributeValueController::class)
             ->except(['show']);
 
         Route::resource('products.variants', ProductVariantController::class)
@@ -70,6 +100,14 @@ Route::prefix('admin')
 
         Route::resource('products', ProductController::class)
             ->except(['show']);
+
+        Route::resource('warehouses', WarehouseController::class)
+            ->except(['show']);
+
+        Route::resource('inventory-locations', InventoryLocationController::class)
+            ->except(['show']);
+
+        Route::resource('inventory-stocks', InventoryStockController::class);
     });
 
 
@@ -97,7 +135,7 @@ Route::prefix('admin')
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'customer.active'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 

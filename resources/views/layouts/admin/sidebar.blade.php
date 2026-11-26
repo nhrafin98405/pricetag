@@ -33,13 +33,13 @@
 
 
         <!-- Product Management -->
-        <li class="{{ request()->routeIs('admin.products.*', 'admin.categories.*', 'admin.attributes.*') ? 'mm-active' : '' }}">
+        <li class="{{ request()->routeIs('admin.products.*', 'admin.categories.*', 'admin.collections.*', 'admin.attributes.*') ? 'mm-active' : '' }}">
 
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon">
                     <i class="bx bx-shopping-bag"></i>
                 </div>
-                <div class="menu-title">Product Management</div>
+                <div class="menu-title">Product</div>
             </a>
 
             <ul>
@@ -57,6 +57,14 @@
                     <a href="{{ route('admin.categories.index') }}">
                         <i class="bx bx-radio-circle"></i>
                         Categories
+                    </a>
+                </li>
+
+                <!-- Collections -->
+                <li class="{{ request()->routeIs('admin.collections.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.collections.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Collections
                     </a>
                 </li>
 
@@ -110,6 +118,57 @@
 
             </ul>
         </li>
+
+        <!-- Inventory Management -->
+        <li class="{{ request()->routeIs('admin.warehouses.*', 'admin.inventory-locations.*', 'admin.inventory-stocks.*', 'admin.inventory.*') ? 'mm-active' : '' }}">
+
+            <a href="javascript:;" class="has-arrow">
+                <div class="parent-icon">
+                    <i class="bx bx-package"></i>
+                </div>
+                <div class="menu-title">Inventory</div>
+            </a>
+
+            <ul>
+
+                <!-- Warehouses -->
+                <li class="{{ request()->routeIs('admin.warehouses.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.warehouses.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Warehouses
+                    </a>
+                </li>
+
+                <!-- Inventory Locations -->
+                <li class="{{ request()->routeIs('admin.inventory-locations.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.inventory-locations.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Inventory Locations
+                    </a>
+                </li>
+
+                <!-- Stock Management -->
+                <li class="{{ request()->routeIs('admin.inventory-stocks.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.inventory-stocks.index') }}">
+                        <i class="bx bx-package"></i>
+                        <div>Stock Management</div>
+                    </a>
+                </li>
+
+            </ul>
+        </li>
+
+        {{-- Customer Management --}}
+        @can('customers.view')
+        <li class="{{ request()->routeIs('admin.customers.*') ? 'mm-active' : '' }}">
+            <a href="{{ route('admin.customers.index') }}">
+                <div class="parent-icon">
+                    <i class="bx bx-group"></i>
+                </div>
+                <div class="menu-title">Customers</div>
+            </a>
+        </li>
+        @endcan
 
     </ul>
     <!--end navigation-->

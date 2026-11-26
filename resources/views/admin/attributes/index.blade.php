@@ -121,6 +121,15 @@
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
 
+                                        
+                                        <a href="{{ route('admin.attributes.values.index', $attribute) }}"
+                                            class="btn btn-sm btn-outline-success"
+                                            title="Manage attribute values"
+                                            aria-label="Manage values for {{ $attribute->name }}">
+                                            <i class="bx bx-list-ul"></i>
+                                        </a>
+
+                                        
                                         <a href="{{ route('admin.attributes.edit', $attribute) }}"
                                             class="btn btn-sm btn-outline-primary"
                                             title="Edit attribute"

@@ -5,11 +5,14 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         /*
         |--------------------------------------------------------------------------
         | Permissions
@@ -181,123 +184,147 @@ class RolePermissionSeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
-        | Super Admin
+        | Super Admin Permissions
         |--------------------------------------------------------------------------
+        |
+        | Super Admin always receives all system permissions.
+        |
         */
 
         $superAdmin->syncPermissions(
-            Permission::all()
+            Permission::where('guard_name', 'web')->get()
         );
 
         /*
         |--------------------------------------------------------------------------
-        | Admin
+        | Default Admin Permissions
         |--------------------------------------------------------------------------
+        |
+        | Assign defaults only when the Admin role is first created.
+        | Existing Admin permission configurations remain unchanged.
+        |
         */
 
-        $admin->syncPermissions([
-            'dashboard.view',
+        if ($admin->wasRecentlyCreated) {
+            $admin->syncPermissions([
 
-            'products.view',
-            'products.create',
-            'products.edit',
-            'products.delete',
-            'products.manage',
+                'dashboard.view',
 
-            'categories.view',
-            'categories.create',
-            'categories.edit',
-            'categories.delete',
-            'categories.manage',
+                'products.view',
+                'products.create',
+                'products.edit',
+                'products.delete',
+                'products.manage',
 
-            'collections.view',
-            'collections.create',
-            'collections.edit',
-            'collections.delete',
-            'collections.manage',
+                'categories.view',
+                'categories.create',
+                'categories.edit',
+                'categories.delete',
+                'categories.manage',
 
-            'inventory.view',
-            'inventory.create',
-            'inventory.edit',
-            'inventory.manage',
+                'collections.view',
+                'collections.create',
+                'collections.edit',
+                'collections.delete',
+                'collections.manage',
 
-            'orders.view',
-            'orders.create',
-            'orders.edit',
-            'orders.cancel',
-            'orders.manage',
+                'inventory.view',
+                'inventory.create',
+                'inventory.edit',
+                'inventory.manage',
 
-            'payments.view',
-            'payments.create',
-            'payments.edit',
-            'payments.refund',
-            'payments.manage',
+                'orders.view',
+                'orders.create',
+                'orders.edit',
+                'orders.cancel',
+                'orders.manage',
 
-            'shipments.view',
-            'shipments.create',
-            'shipments.edit',
-            'shipments.manage',
+                'payments.view',
+                'payments.create',
+                'payments.edit',
+                'payments.refund',
+                'payments.manage',
 
-            'returns.view',
-            'returns.create',
-            'returns.edit',
-            'returns.approve',
-            'returns.manage',
+                'shipments.view',
+                'shipments.create',
+                'shipments.edit',
+                'shipments.manage',
 
-            'customers.view',
-            'customers.create',
-            'customers.edit',
-            'customers.manage',
+                'returns.view',
+                'returns.create',
+                'returns.edit',
+                'returns.approve',
+                'returns.manage',
 
-            'coupons.view',
-            'coupons.create',
-            'coupons.edit',
-            'coupons.delete',
-            'coupons.manage',
+                'customers.view',
+                'customers.create',
+                'customers.edit',
+                'customers.manage',
 
-            'reviews.view',
-            'reviews.edit',
-            'reviews.approve',
-            'reviews.manage',
+                'coupons.view',
+                'coupons.create',
+                'coupons.edit',
+                'coupons.delete',
+                'coupons.manage',
 
-            'cms.view',
-            'cms.create',
-            'cms.edit',
-            'cms.manage',
+                'reviews.view',
+                'reviews.edit',
+                'reviews.approve',
+                'reviews.manage',
 
-            'blog.view',
-            'blog.create',
-            'blog.edit',
-            'blog.delete',
-            'blog.manage',
+                'cms.view',
+                'cms.create',
+                'cms.edit',
+                'cms.manage',
 
-            'short-videos.view',
-            'short-videos.create',
-            'short-videos.edit',
-            'short-videos.delete',
-            'short-videos.manage',
+                'blog.view',
+                'blog.create',
+                'blog.edit',
+                'blog.delete',
+                'blog.manage',
 
-            'notifications.view',
-            'notifications.create',
-            'notifications.edit',
-            'notifications.manage',
+                'short-videos.view',
+                'short-videos.create',
+                'short-videos.edit',
+                'short-videos.delete',
+                'short-videos.manage',
 
-            'settings.view',
-            'settings.edit',
+                'notifications.view',
+                'notifications.create',
+                'notifications.edit',
+                'notifications.manage',
 
-            'users.view',
-            'users.create',
-            'users.edit',
+                'settings.view',
+                'settings.edit',
 
-            'activity-logs.view',
-        ]);
+                'users.view',
+                'users.create',
+                'users.edit',
+
+                'activity-logs.view',
+            ]);
+        }
 
         /*
         |--------------------------------------------------------------------------
-        | Customer
+        | Customer Default Permissions
+        |--------------------------------------------------------------------------
+        |
+        | Customer starts without administrative permissions.
+        | Existing customer role permissions are preserved.
+        |
+        */
+
+        if ($customer->wasRecentlyCreated) {
+            $customer->syncPermissions([]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Clear Permission Cache
         |--------------------------------------------------------------------------
         */
 
-        $customer->syncPermissions([]);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

@@ -26,6 +26,9 @@ class CustomerProfile extends Model
         'marketing_email_opt_in',
         'marketing_sms_opt_in',
         'status',
+        'password_setup_status',
+        'password_setup_sent_at',
+        'password_setup_completed_at',
         'last_order_at',
     ];
 
@@ -36,6 +39,8 @@ class CustomerProfile extends Model
             'marketing_email_opt_in' => 'boolean',
             'marketing_sms_opt_in' => 'boolean',
             'status' => 'boolean',
+            'password_setup_sent_at' => 'datetime',
+            'password_setup_completed_at' => 'datetime',
             'last_order_at' => 'datetime',
         ];
     }

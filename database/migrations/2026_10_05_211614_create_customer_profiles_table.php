@@ -46,6 +46,15 @@ return new class extends Migration
                 ->default(true)
                 ->index();
 
+            // Customer Password Setup Invitation Tracking
+            $table->string('password_setup_status', 20)
+                ->default('pending')
+                ->index();
+
+            $table->timestamp('password_setup_sent_at')->nullable();
+
+            $table->timestamp('password_setup_completed_at')->nullable();
+
             $table->timestamp('last_order_at')->nullable()->index();
 
             $table->timestamps();
