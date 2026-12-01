@@ -44,9 +44,7 @@ class CustomerController extends Controller
             ])
             ->addSelect([
                 'total_refunded_amount' => PaymentRefund::query()
-                    ->selectRaw(
-                        'COALESCE(SUM(payment_refunds.amount), 0)'
-                    )
+                    ->selectRaw('COALESCE(SUM(payment_refunds.amount), 0)')
                     ->join(
                         'orders',
                         'orders.id',
@@ -180,9 +178,6 @@ class CustomerController extends Controller
             $user = User::create([
                 'name' => $fullName,
                 'email' => $validated['email'],
-
-                // Customer will replace this through password setup invitation.
-                // User model's hashed cast handles password hashing.
                 'password' => Str::random(64),
             ]);
 
@@ -190,7 +185,6 @@ class CustomerController extends Controller
 
             $profile = CustomerProfile::create([
                 'user_id' => $user->id,
-
                 'customer_code' => 'TMP-' . Str::uuid(),
 
                 'first_name' => $validated['first_name'],
@@ -200,11 +194,7 @@ class CustomerController extends Controller
                 'alternate_phone' => $validated['alternate_phone'] ?? null,
 
                 'date_of_birth' => $validated['date_of_birth'] ?? null,
-
                 'gender' => $validated['gender'],
-
-                // Stable avatar identifier; actual SVG assets will be connected
-                // during the avatar UI implementation.
                 'avatar' => $validated['gender'],
 
                 'company_name' => $validated['company_name'] ?? null,
@@ -252,7 +242,6 @@ class CustomerController extends Controller
                 $invitationSent = true;
             }
         } catch (Throwable $exception) {
-            // Keep the customer account. Admin can retry the invitation later.
             report($exception);
         }
 
@@ -342,7 +331,6 @@ class CustomerController extends Controller
     /**
      * Update customer account and profile.
      */
-    
     public function update(Request $request, int $customer): RedirectResponse
     {
         abort_unless(
@@ -399,13 +387,35 @@ class CustomerController extends Controller
         ]);
 
         $emailChanged = $customer->email !== $validated['email'];
+        $requestedStatus = $request->boolean('status');
+
+        // Never activate an account while it still has a deactivation placeholder email.
+        if (
+            $requestedStatus &&
+            Str::endsWith(
+                $validated['email'],
+                '@inactive.pricetag.local'
+            )
+        ) {
+            return redirect()
+                ->route('admin.customers.edit', $customer->id)
+                ->withInput()
+                ->with(
+                    'warning',
+                    'Assign a valid email address before activating this customer.'
+                );
+        }
+
+        $wasActive = (bool) $profile->status;
 
         DB::transaction(function () use (
             $customer,
             $profile,
             $validated,
             $request,
-            $emailChanged
+            $emailChanged,
+            $requestedStatus,
+            $wasActive
         ) {
             // Invalidate previous password reset/setup token.
             if ($emailChanged) {
@@ -440,10 +450,18 @@ class CustomerController extends Controller
                 'marketing_sms_opt_in' =>
                 $request->boolean('marketing_sms_opt_in'),
 
-                'status' => $request->boolean('status'),
+                'status' => $requestedStatus,
 
                 'notes' => $validated['notes'] ?? null,
             ]);
+
+            // Record an Admin-initiated deactivation.
+            if ($wasActive && ! $requestedStatus) {
+                $profile->update([
+                    'deactivated_at' => now(),
+                    'deactivation_source' => 'admin',
+                ]);
+            }
 
             // A changed email requires a fresh invitation
             // only if the customer has not completed setup.
@@ -462,11 +480,11 @@ class CustomerController extends Controller
             }
         });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Send New Password Setup Invitation
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Send New Password Setup Invitation
+        |--------------------------------------------------------------------------
+        */
 
         if (
             $emailChanged &&
@@ -512,7 +530,93 @@ class CustomerController extends Controller
     }
 
     /**
-     * Deactivate a customer without deleting account or history.
+     * Resend customer password setup invitation.
+     */
+    public function resendInvitation(int $customer): RedirectResponse
+    {
+        abort_unless(
+            auth()->user()?->can('customers.manage'),
+            403,
+            'You do not have permission to resend invitations.'
+        );
+
+        $customer = User::query()
+            ->role('Customer')
+            ->with('customerProfile')
+            ->findOrFail($customer);
+
+        $profile = $customer->customerProfile;
+
+        abort_unless(
+            $profile,
+            404,
+            'Customer profile not found.'
+        );
+
+        if (! $profile->status) {
+            return redirect()
+                ->route('admin.customers.show', $customer->id)
+                ->with(
+                    'error',
+                    'Cannot send an invitation to an inactive customer.'
+                );
+        }
+
+        if ($profile->password_setup_status === 'completed') {
+            return redirect()
+                ->route('admin.customers.show', $customer->id)
+                ->with(
+                    'info',
+                    'This customer has already completed password setup.'
+                );
+        }
+
+        try {
+            Password::broker()->deleteToken($customer);
+
+            $profile->update([
+                'password_setup_status' => 'pending',
+                'password_setup_sent_at' => null,
+            ]);
+
+            $status = Password::sendResetLink([
+                'email' => $customer->email,
+            ]);
+
+            if ($status === Password::RESET_LINK_SENT) {
+                $profile->update([
+                    'password_setup_status' => 'sent',
+                    'password_setup_sent_at' => now(),
+                ]);
+
+                return redirect()
+                    ->route('admin.customers.show', $customer->id)
+                    ->with(
+                        'success',
+                        'Password setup invitation submitted successfully.'
+                    );
+            }
+
+            return redirect()
+                ->route('admin.customers.show', $customer->id)
+                ->with(
+                    'warning',
+                    'Invitation could not be sent: ' . __($status)
+                );
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('admin.customers.show', $customer->id)
+                ->with(
+                    'error',
+                    'Invitation sending failed. Please check the mail configuration and try again.'
+                );
+        }
+    }
+
+    /**
+     * Admin deactivates a customer without deleting account or history.
      */
     public function destroy(int $customer): RedirectResponse
     {
@@ -535,19 +639,26 @@ class CustomerController extends Controller
             'Customer profile not found.'
         );
 
-        if (!$profile->status) {
+        if (! $profile->status) {
             return redirect()
                 ->route('admin.customers.show', $customer->id)
                 ->with('info', 'Customer is already inactive.');
         }
 
-        $profile->update([
-            'status' => false,
-        ]);
+        DB::transaction(function () use ($profile) {
+            $profile->update([
+                'status' => false,
+                'deactivated_at' => now(),
+                'deactivation_source' => 'admin',
+            ]);
+        });
 
         return redirect()
             ->route('admin.customers.show', $customer->id)
-            ->with('success', 'Customer deactivated successfully.');
+            ->with(
+                'success',
+                'Customer deactivated successfully by Admin.'
+            );
     }
 
     /**
@@ -580,9 +691,28 @@ class CustomerController extends Controller
                 ->with('info', 'Customer is already active.');
         }
 
-        $profile->update([
-            'status' => true,
-        ]);
+        // A customer-deactivated account has no original email stored.
+        // Admin must assign a new email before reactivation.
+        if (
+            Str::endsWith(
+                $customer->email,
+                '@inactive.pricetag.local'
+            )
+        ) {
+            return redirect()
+                ->route('admin.customers.show', $customer->id)
+                ->with(
+                    'warning',
+                    'This customer deactivated their own account. Assign a new email address before reactivating.'
+                );
+        }
+
+        DB::transaction(function () use ($profile) {
+            // Keep the last deactivation date and source for Admin history.
+            $profile->update([
+                'status' => true,
+            ]);
+        });
 
         return redirect()
             ->route('admin.customers.show', $customer->id)

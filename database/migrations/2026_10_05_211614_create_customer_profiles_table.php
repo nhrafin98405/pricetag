@@ -57,6 +57,11 @@ return new class extends Migration
 
             $table->timestamp('last_order_at')->nullable()->index();
 
+            // Customer Account Deactivation Tracking
+            $table->timestamp('deactivated_at')->nullable()->index();
+
+            $table->string('deactivation_source', 20)->nullable()->index();
+
             $table->timestamps();
 
             $table->softDeletes();

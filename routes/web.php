@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\WarehouseController;
 use App\Http\Controllers\Admin\InventoryLocationController;
 use App\Http\Controllers\Admin\InventoryStockController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Store\CartController;
+use App\Http\Controllers\Admin\CouponController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,8 +26,9 @@ use App\Http\Controllers\Admin\CustomerController;
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 
-Route::view('/cart.html', 'store.cart')->name('store.cart');
-Route::view('/empty-cart.html', 'store.empty-cart')->name('store.empty-cart');
+Route::resource('cart', CartController::class)
+    ->only(['index', 'store', 'update', 'destroy'])
+    ->names('store.cart');
 
 /*
 |--------------------------------------------------------------------------
@@ -87,6 +90,9 @@ Route::prefix('admin')
             ->except(['show']);
 
         Route::resource('collections', CollectionController::class)
+            ->except(['show']);
+            
+        Route::resource('coupons', CouponController::class)
             ->except(['show']);
 
         Route::resource('attributes', \App\Http\Controllers\Admin\AttributeController::class)

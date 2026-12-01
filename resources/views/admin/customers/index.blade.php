@@ -35,8 +35,7 @@
             </div>
 
             @can('customers.create')
-            <a href="{{ route('admin.customers.create') }}"
-                class="btn btn-primary">
+            <a href="{{ route('admin.customers.create') }}" class="btn btn-primary">
                 <i class="bx bx-plus me-1"></i>
                 Add Customer
             </a>
@@ -163,8 +162,7 @@
                             Search
                         </button>
 
-                        <a href="{{ route('admin.customers.index') }}"
-                            class="btn btn-light">
+                        <a href="{{ route('admin.customers.index') }}" class="btn btn-light">
                             <i class="bx bx-reset me-1"></i>
                             Reset
                         </a>
@@ -203,18 +201,74 @@
                             $customerStatus = $profile
                             ? ($profile->status ? 'Active' : 'Inactive')
                             : 'Profile Missing';
+
+                            $emailReleased = str_ends_with(
+                            (string) $customer->email,
+                            '@inactive.pricetag.local'
+                            );
+
+                            $deactivationSource = match ($profile?->deactivation_source) {
+                            'customer' => 'Customer',
+                            'admin' => 'Admin',
+                            default => null,
+                            };
                             @endphp
 
                             <tr>
 
                                 <td>
-                                    <div>
-                                        <h6 class="mb-0">
-                                            {{ $profile?->full_name ?: $customer->name }}
-                                        </h6>
-                                        <small class="text-secondary">
-                                            {{ $customer->email }}
-                                        </small>
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        {{-- Customer Avatar --}}
+                                        <div class="flex-shrink-0 d-flex align-items-center justify-content-center"
+                                            style="width: 50px; height: 50px;">
+
+                                            @if($profile?->gender === 'male')
+                                            <img
+                                                src="{{ asset('images/avatars/male.png') }}"
+                                                alt="Male Customer Avatar"
+                                                width="50"
+                                                height="50"
+                                                class="rounded-circle border d-block"
+                                                style="width: 50px; height: 50px; object-fit: cover;">
+                                            @elseif($profile?->gender === 'female')
+                                            <img
+                                                src="{{ asset('images/avatars/female.png') }}"
+                                                alt="Female Customer Avatar"
+                                                width="50"
+                                                height="50"
+                                                class="rounded-circle border d-block"
+                                                style="width: 50px; height: 50px; object-fit: cover;">
+                                            @else
+                                            <div class="widgets-icons bg-light-primary text-primary m-0"
+                                                style="width: 50px; height: 50px; min-width: 50px;">
+                                                <i class="bx bx-user"></i>
+                                            </div>
+                                            @endif
+
+                                        </div>
+
+                                        {{-- Customer Information --}}
+                                        <div class="d-flex flex-column justify-content-center"
+                                            style="min-height: 50px;">
+
+                                            <h6 class="mb-1">
+                                                {{ $profile?->full_name ?: $customer->name }}
+                                            </h6>
+
+                                            <small class="text-secondary">
+                                                @if($emailReleased)
+                                                <span class="text-warning">
+                                                    <i class="bx bx-envelope-open me-1"></i>
+                                                    Email Released
+                                                </span>
+                                                @else
+                                                {{ $customer->email }}
+                                                @endif
+                                            </small>
+
+                                        </div>
+
                                     </div>
                                 </td>
 
@@ -244,17 +298,40 @@
 
                                 <td>
                                     @if($customerStatus === 'Active')
+
                                     <span class="badge bg-light-success text-success">
                                         Active
                                     </span>
+
                                     @elseif($customerStatus === 'Inactive')
+
                                     <span class="badge bg-light-danger text-danger">
                                         Inactive
                                     </span>
+
+                                    @if($deactivationSource)
+                                    <div class="mt-1">
+                                        <small class="text-secondary">
+                                            By: {{ $deactivationSource }}
+                                        </small>
+                                    </div>
+                                    @endif
+
+                                    @if($profile?->deactivated_at)
+                                    <div>
+                                        <small class="text-secondary">
+                                            <i class="bx bx-time-five me-1"></i>
+                                            {{ $profile->deactivated_at->format('d M Y, h:i A') }}
+                                        </small>
+                                    </div>
+                                    @endif
+
                                     @else
+
                                     <span class="badge bg-light-warning text-warning">
                                         Profile Missing
                                     </span>
+
                                     @endif
                                 </td>
 

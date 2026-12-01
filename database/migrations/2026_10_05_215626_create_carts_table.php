@@ -18,7 +18,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             // Guest cart identification
-            $table->string('session_id', 191)->nullable()->index();
+            $table->string('session_id', 191)->nullable();
 
             // Cart lifecycle
             $table->string('status', 30)
@@ -31,12 +31,27 @@ return new class extends Migration
             // Applied coupon reference
             $table->string('coupon_code', 100)->nullable()->index();
 
-            // Cart totals
+            // Cart subtotal
             $table->decimal('subtotal', 12, 2)->default(0);
+
+            // Discount breakdown
+            $table->decimal('product_discount_total', 12, 2)->default(0);
+            $table->decimal('automatic_discount_total', 12, 2)->default(0);
+            $table->decimal('coupon_discount_total', 12, 2)->default(0);
+            $table->decimal('shipping_discount_total', 12, 2)->default(0);
+
+            // Combined discount amount
             $table->decimal('discount_total', 12, 2)->default(0);
+
+            // Tax and shipping
             $table->decimal('tax_total', 12, 2)->default(0);
             $table->decimal('shipping_total', 12, 2)->default(0);
+
+            // Final payable amount
             $table->decimal('grand_total', 12, 2)->default(0);
+
+            // Applied discount calculation snapshot
+            $table->json('discount_breakdown')->nullable();
 
             // Last activity helps identify abandoned carts
             $table->timestamp('last_activity_at')
@@ -46,10 +61,8 @@ return new class extends Migration
             $table->timestamps();
 
             /*
-             * One active cart per authenticated customer.
-             *
-             * MySQL allows multiple NULL values in a unique index,
-             * so guest carts can still have their own session IDs.
+             * One cart per authenticated customer and status.
+             * Multiple guest carts are supported.
              */
             $table->unique(
                 ['user_id', 'status'],
@@ -61,9 +74,9 @@ return new class extends Migration
                 'carts_status_activity_index'
             );
 
-            $table->index(
+            $table->unique(
                 ['session_id', 'status'],
-                'carts_session_status_index'
+                'carts_session_status_unique'
             );
         });
     }

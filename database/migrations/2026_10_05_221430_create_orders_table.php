@@ -57,15 +57,30 @@ return new class extends Migration
             $table->string('shipping_postal_code')->nullable();
             $table->string('shipping_country')->nullable();
 
-            // Order totals
+            // Order subtotal
             $table->decimal('subtotal', 12, 2)->default(0);
+
+            // Discount breakdown
+            $table->decimal('product_discount_total', 12, 2)->default(0);
+            $table->decimal('automatic_discount_total', 12, 2)->default(0);
+            $table->decimal('coupon_discount_total', 12, 2)->default(0);
+            $table->decimal('shipping_discount_total', 12, 2)->default(0);
+
+            // Combined discount
             $table->decimal('discount_total', 12, 2)->default(0);
+
+            // Tax and shipping
             $table->decimal('tax_total', 12, 2)->default(0);
             $table->decimal('shipping_total', 12, 2)->default(0);
+
+            // Final payable amount
             $table->decimal('grand_total', 12, 2)->default(0);
 
             // Coupon
             $table->string('coupon_code', 100)->nullable()->index();
+
+            // Immutable discount calculation snapshot
+            $table->json('discount_breakdown')->nullable();
 
             // Customer notes / internal notes
             $table->text('customer_note')->nullable();

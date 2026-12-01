@@ -30,6 +30,7 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+
     public function test_reset_password_screen_can_be_rendered(): void
     {
         Notification::fake();
@@ -38,14 +39,17 @@ class PasswordResetTest extends TestCase
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-            $response = $this->get('/reset-password/'.$notification->token);
+        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+            $response = $this->get(
+                '/reset-password/' . $notification->token . '?email=' . urlencode($user->email)
+            );
 
             $response->assertStatus(200);
 
             return true;
         });
     }
+
 
     public function test_password_can_be_reset_with_valid_token(): void
     {

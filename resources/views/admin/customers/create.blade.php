@@ -232,10 +232,13 @@
                                         name="gender"
                                         class="form-select @error('gender') is-invalid @enderror"
                                         required>
+
                                         <option value="">Select Gender</option>
+
                                         <option value="male" @selected(old('gender')==='male' )>
                                             Male
                                         </option>
+
                                         <option value="female" @selected(old('gender')==='female' )>
                                             Female
                                         </option>
@@ -248,6 +251,47 @@
                                     <small class="text-muted">
                                         Avatar will be assigned automatically based on gender.
                                     </small>
+                                </div>
+
+                                {{-- Automatic Avatar Preview --}}
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        Assigned Customer Avatar
+                                    </label>
+
+                                    <div
+                                        id="avatarPreviewContainer"
+                                        class="d-flex align-items-center gap-3"
+                                        style="{{ old('gender') ? '' : 'display: none !important;' }}">
+
+                                        <img
+                                            id="avatarPreview"
+                                            src="{{ old('gender') === 'male' ? asset('images/avatars/male.png') : (old('gender') === 'female' ? asset('images/avatars/female.png') : '') }}"
+                                            alt="Customer Avatar"
+                                            width="100"
+                                            height="100"
+                                            class="rounded-circle border"
+                                            style="object-fit: cover;">
+
+                                        <div>
+                                            <h6 id="avatarGenderLabel" class="mb-1">
+                                                {{ old('gender') ? ucfirst(old('gender')) . ' Avatar' : '' }}
+                                            </h6>
+
+                                            <small class="text-muted">
+                                                Automatically assigned by gender.
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        id="avatarPreviewPlaceholder"
+                                        class="text-muted"
+                                        style="{{ old('gender') ? 'display: none;' : '' }}">
+                                        <small>
+                                            Select gender to preview the customer avatar.
+                                        </small>
+                                    </div>
                                 </div>
 
                             </div>
@@ -361,4 +405,47 @@
 <a href="javascript:;" class="back-to-top">
     <i class="bx bxs-up-arrow-alt"></i>
 </a>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const genderSelect = document.getElementById('gender');
+        const avatarContainer = document.getElementById('avatarPreviewContainer');
+        const avatarImage = document.getElementById('avatarPreview');
+        const avatarGenderLabel = document.getElementById('avatarGenderLabel');
+        const avatarPlaceholder = document.getElementById('avatarPreviewPlaceholder');
+
+        if (!genderSelect || !avatarContainer || !avatarImage) {
+            return;
+        }
+
+        const avatarPaths = {
+            male: @json(asset('images/avatars/male.png')),
+            female: @json(asset('images/avatars/female.png'))
+        };
+
+        function updateAvatarPreview() {
+            const gender = genderSelect.value;
+
+            if (avatarPaths[gender]) {
+                avatarImage.src = avatarPaths[gender];
+                avatarImage.alt = gender === 'male' ? 'Male Customer Avatar' : 'Female Customer Avatar';
+
+                avatarGenderLabel.textContent =
+                    gender.charAt(0).toUpperCase() + gender.slice(1) + ' Avatar';
+
+                avatarContainer.style.display = 'flex';
+                avatarPlaceholder.style.display = 'none';
+            } else {
+                avatarImage.removeAttribute('src');
+                avatarContainer.style.display = 'none';
+                avatarPlaceholder.style.display = 'block';
+            }
+        }
+
+        genderSelect.addEventListener('change', updateAvatarPreview);
+
+        updateAvatarPreview();
+    });
+</script>
 @endsection

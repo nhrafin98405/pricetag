@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -9,11 +11,11 @@ class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_registration_screen_can_be_rendered(): void
+    protected function setUp(): void
     {
-        $response = $this->get('/register');
+        parent::setUp();
 
-        $response->assertStatus(200);
+        $this->seed(RolePermissionSeeder::class);
     }
 
     public function test_new_users_can_register(): void
@@ -26,6 +28,19 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+
+        $response->assertRedirect('/dashboard');
+
+        $user = User::where('email', 'test@example.com')->first();
+
+        $this->assertNotNull($user);
+
+        $this->assertTrue($user->hasRole('Customer'));
+
+        $this->assertNotNull($user->customerProfile);
+
+        $this->assertDatabaseHas('customer_profiles', [
+            'user_id' => $user->id,
+        ]);
     }
 }

@@ -21,7 +21,35 @@ class NewPasswordController extends Controller
      */
     public function create(Request $request): View
     {
-        return view('auth.reset-password', ['request' => $request]);
+        $email = $request->query('email');
+        $token = $request->route('token');
+
+        abort_unless(
+            is_string($email) &&
+                filter_var($email, FILTER_VALIDATE_EMAIL) &&
+                is_string($token) &&
+                $token !== '',
+            403,
+            'Invalid or expired password reset link.'
+        );
+
+        $broker = Password::broker();
+
+        $user = $broker->getUser([
+            'email' => $email,
+        ]);
+
+        abort_unless(
+            $user &&
+                $broker->tokenExists($user, $token),
+            403,
+            'Invalid or expired password reset link.'
+        );
+
+        return view('auth.reset-password', [
+            'request' => $request,
+            'resetUser' => $user,
+        ]);
     }
 
     /**
@@ -38,7 +66,12 @@ class NewPasswordController extends Controller
         ]);
 
         $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
+            $request->only(
+                'email',
+                'password',
+                'password_confirmation',
+                'token'
+            ),
             function (User $user) use ($request) {
 
                 $user->forceFill([

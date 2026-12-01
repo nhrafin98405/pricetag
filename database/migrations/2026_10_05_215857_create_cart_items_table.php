@@ -52,16 +52,17 @@ return new class extends Migration
 
             $table->timestamps();
 
+            $table->unsignedBigInteger('product_variant_key')
+                ->storedAs('COALESCE(product_variant_id, 0)');
+
             /*
-             * Same product + same variant should not be duplicated
-             * inside one cart.
-             *
-             * Because product_variant_id is nullable, MySQL permits
-             * multiple NULL values. Application/service logic will
-             * handle product-only cart item uniqueness.
-             */
+            * Enforce one row per product/variant combination inside a cart.
+            * Generated key converts NULL variant IDs to 0 so simple products
+            * are also protected by the database unique constraint.
+            */
+            
             $table->unique(
-                ['cart_id', 'product_id', 'product_variant_id'],
+                ['cart_id', 'product_id', 'product_variant_key'],
                 'cart_items_cart_product_variant_unique'
             );
 

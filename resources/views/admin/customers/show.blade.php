@@ -31,6 +31,26 @@
 
                 @can('customers.manage')
                 @if($profile)
+
+                @if(
+                $profile->status &&
+                in_array($profile->password_setup_status, ['pending', 'sent'], true)
+                )
+                <form action="{{ route('admin.customers.resend-invitation', $customer->id) }}"
+                    method="POST"
+                    onsubmit="return confirm('Send a password setup invitation to {{ $customer->email }}?');">
+                    @csrf
+
+                    <button type="submit" class="btn btn-info">
+                        <i class="bx bx-envelope me-1"></i>
+
+                        {{ $profile->password_setup_status === 'sent'
+                                ? 'Resend Setup Email'
+                                : 'Send Setup Email' }}
+                    </button>
+                </form>
+                @endif
+
                 @if($profile->status)
                 <form action="{{ route('admin.customers.destroy', $customer->id) }}"
                     method="POST"
@@ -55,6 +75,7 @@
                     </button>
                 </form>
                 @endif
+
                 @endif
                 @endcan
 
@@ -67,15 +88,34 @@
             </div>
         </div>
 
-
         {{-- Customer Profile --}}
 
         <div class="card radius-10">
             <div class="card-body">
                 <div class="d-flex align-items-center flex-wrap gap-3">
 
-                    <div class="widgets-icons bg-light-primary text-primary">
-                        <i class="bx bx-user fs-3"></i>
+                    <div class="flex-shrink-0">
+                        @if($profile?->gender === 'male')
+                        <img
+                            src="{{ asset('images/avatars/male.png') }}"
+                            alt="Male Customer Avatar"
+                            width="90"
+                            height="90"
+                            class="rounded-circle border"
+                            style="object-fit: cover;">
+                        @elseif($profile?->gender === 'female')
+                        <img
+                            src="{{ asset('images/avatars/female.png') }}"
+                            alt="Female Customer Avatar"
+                            width="90"
+                            height="90"
+                            class="rounded-circle border"
+                            style="object-fit: cover;">
+                        @else
+                        <div class="widgets-icons bg-light-primary text-primary">
+                            <i class="bx bx-user fs-3"></i>
+                        </div>
+                        @endif
                     </div>
 
                     <div class="flex-grow-1">
@@ -112,6 +152,76 @@
                 </div>
             </div>
         </div>
+
+        {{-- Deactivation Information --}}
+
+        @if($profile && ($profile->deactivated_at || $profile->deactivation_source))
+        <div class="card radius-10">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">
+                    <i class="bx bx-history me-1"></i>
+                    Deactivation Information
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+                        <small class="text-secondary">Deactivated By</small>
+                        <div class="fw-semibold">
+                            @if($profile->deactivation_source === 'customer')
+                            <span class="badge bg-light-info text-info">
+                                Customer
+                            </span>
+                            @elseif($profile->deactivation_source === 'admin')
+                            <span class="badge bg-light-primary text-primary">
+                                Admin
+                            </span>
+                            @else
+                            N/A
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <small class="text-secondary">Deactivation Date</small>
+                        <div class="fw-semibold">
+                            {{ $profile->deactivated_at?->format('d M Y, h:i A') ?? 'N/A' }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <small class="text-secondary">Current Account Status</small>
+                        <div class="fw-semibold">
+                            @if($profile->status)
+                            <span class="badge bg-light-success text-success">
+                                Active
+                            </span>
+                            @else
+                            <span class="badge bg-light-danger text-danger">
+                                Inactive
+                            </span>
+                            @endif
+                        </div>
+                    </div>
+
+                </div>
+
+                @if($profile->status)
+                <div class="alert alert-light border mb-0">
+                    <i class="bx bx-info-circle me-1"></i>
+                    This account has been reactivated. The information above represents its last recorded deactivation.
+                </div>
+                @else
+                <div class="alert alert-light border mb-0">
+                    <i class="bx bx-info-circle me-1"></i>
+                    This customer account is currently inactive. Customer history and related records are retained.
+                </div>
+                @endif
+            </div>
+        </div>
+        @endif
 
         {{-- Customer Statistics --}}
 
@@ -217,7 +327,7 @@
                         <div class="mb-3">
                             <small class="text-secondary">Gender</small>
                             <div class="fw-semibold">
-                                {{ $profile?->gender ?? 'N/A' }}
+                                {{ $profile?->gender ? ucfirst($profile->gender) : 'N/A' }}
                             </div>
                         </div>
 

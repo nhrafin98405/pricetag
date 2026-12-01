@@ -17,11 +17,25 @@ class Cart extends Model
         'status',
         'currency',
         'coupon_code',
+
+        // Cart totals
         'subtotal',
+
+        // Discount breakdown
+        'product_discount_total',
+        'automatic_discount_total',
+        'coupon_discount_total',
+        'shipping_discount_total',
         'discount_total',
+
+        // Tax and shipping
         'tax_total',
         'shipping_total',
         'grand_total',
+
+        // Discount calculation snapshot
+        'discount_breakdown',
+
         'last_activity_at',
     ];
 
@@ -29,13 +43,28 @@ class Cart extends Model
     {
         return [
             'subtotal' => 'decimal:2',
+
+            'product_discount_total' => 'decimal:2',
+            'automatic_discount_total' => 'decimal:2',
+            'coupon_discount_total' => 'decimal:2',
+            'shipping_discount_total' => 'decimal:2',
             'discount_total' => 'decimal:2',
+
             'tax_total' => 'decimal:2',
             'shipping_total' => 'decimal:2',
             'grand_total' => 'decimal:2',
+
+            'discount_breakdown' => 'array',
+
             'last_activity_at' => 'datetime',
         ];
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
 
     public function user(): BelongsTo
     {
@@ -46,6 +75,12 @@ class Cart extends Model
     {
         return $this->hasMany(CartItem::class);
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Accessors
+    |--------------------------------------------------------------------------
+    */
 
     public function getItemCountAttribute(): int
     {
@@ -60,5 +95,22 @@ class Cart extends Model
     public function getIsActiveAttribute(): bool
     {
         return $this->status === 'active';
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Discount Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    public function getTotalCalculatedDiscountAttribute(): float
+    {
+        return round(
+            (float) $this->product_discount_total
+                + (float) $this->automatic_discount_total
+                + (float) $this->coupon_discount_total
+                + (float) $this->shipping_discount_total,
+            2
+        );
     }
 }

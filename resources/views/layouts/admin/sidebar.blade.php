@@ -170,6 +170,27 @@
         </li>
         @endcan
 
+        <!-- Marketing Management -->
+        <li class="{{ request()->routeIs('admin.coupons.*') ? 'mm-active' : '' }}">
+
+            <a href="javascript:;" class="has-arrow">
+                <div class="parent-icon">
+                    <i class="bx bx-purchase-tag"></i>
+                </div>
+                <div class="menu-title">Marketing</div>
+            </a>
+
+            <ul>
+                <!-- Coupons & Discounts -->
+                <li class="{{ request()->routeIs('admin.coupons.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.coupons.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Coupons & Discounts
+                    </a>
+                </li>
+            </ul>
+        </li>
+
     </ul>
     <!--end navigation-->
 

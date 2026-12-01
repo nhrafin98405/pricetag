@@ -10,6 +10,11 @@ class CouponUsage extends Model
 {
     use HasFactory;
 
+    public const STATUS_RESERVED = 'reserved';
+    public const STATUS_APPLIED = 'applied';
+    public const STATUS_RELEASED = 'released';
+    public const STATUS_REVERSED = 'reversed';
+
     protected $fillable = [
         'coupon_id',
         'user_id',
@@ -18,7 +23,12 @@ class CouponUsage extends Model
         'discount_amount',
         'currency',
         'status',
+
+        'reserved_at',
         'used_at',
+        'released_at',
+        'reversed_at',
+
         'metadata',
     ];
 
@@ -26,10 +36,21 @@ class CouponUsage extends Model
     {
         return [
             'discount_amount' => 'decimal:2',
+
+            'reserved_at' => 'datetime',
             'used_at' => 'datetime',
+            'released_at' => 'datetime',
+            'reversed_at' => 'datetime',
+
             'metadata' => 'array',
         ];
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
 
     public function coupon(): BelongsTo
     {
@@ -46,18 +67,77 @@ class CouponUsage extends Model
         return $this->belongsTo(Order::class);
     }
 
-    public function getIsAppliedAttribute(): bool
+    /*
+    |--------------------------------------------------------------------------
+    | Status Accessors
+    |--------------------------------------------------------------------------
+    */
+
+    public function getIsReservedAttribute(): bool
     {
-        return $this->status === 'applied';
+        return $this->status === self::STATUS_RESERVED;
     }
 
-    public function getIsCancelledAttribute(): bool
+    public function getIsAppliedAttribute(): bool
     {
-        return $this->status === 'cancelled';
+        return $this->status === self::STATUS_APPLIED;
+    }
+
+    public function getIsReleasedAttribute(): bool
+    {
+        return $this->status === self::STATUS_RELEASED;
     }
 
     public function getIsReversedAttribute(): bool
     {
-        return $this->status === 'reversed';
+        return $this->status === self::STATUS_REVERSED;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Usage Lifecycle
+    |--------------------------------------------------------------------------
+    */
+
+    public function markAsApplied(): bool
+    {
+        if (! in_array($this->status, [
+            self::STATUS_RESERVED,
+            self::STATUS_APPLIED,
+        ], true)) {
+            return false;
+        }
+
+        $this->status = self::STATUS_APPLIED;
+        $this->used_at ??= now();
+
+        return $this->save();
+    }
+
+    public function release(): bool
+    {
+        if (! in_array($this->status, [
+            self::STATUS_RESERVED,
+            self::STATUS_APPLIED,
+        ], true)) {
+            return false;
+        }
+
+        $this->status = self::STATUS_RELEASED;
+        $this->released_at = now();
+
+        return $this->save();
+    }
+
+    public function reverse(): bool
+    {
+        if ($this->status !== self::STATUS_APPLIED) {
+            return false;
+        }
+
+        $this->status = self::STATUS_REVERSED;
+        $this->reversed_at = now();
+
+        return $this->save();
     }
 }

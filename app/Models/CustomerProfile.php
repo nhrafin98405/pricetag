@@ -30,6 +30,8 @@ class CustomerProfile extends Model
         'password_setup_sent_at',
         'password_setup_completed_at',
         'last_order_at',
+        'deactivated_at',
+        'deactivation_source',
     ];
 
     protected function casts(): array
@@ -42,6 +44,7 @@ class CustomerProfile extends Model
             'password_setup_sent_at' => 'datetime',
             'password_setup_completed_at' => 'datetime',
             'last_order_at' => 'datetime',
+            'deactivated_at' => 'datetime',
         ];
     }
 
