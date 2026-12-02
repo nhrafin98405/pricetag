@@ -95,6 +95,14 @@ class RolePermissionSeeder extends Seeder
             'coupons.delete',
             'coupons.manage',
 
+            // Memberships
+            'memberships.view',
+            'memberships.create',
+            'memberships.edit',
+            'memberships.delete',
+            'memberships.assign',
+            'memberships.history',
+
             // Reviews
             'reviews.view',
             'reviews.create',
@@ -266,6 +274,13 @@ class RolePermissionSeeder extends Seeder
                 'coupons.edit',
                 'coupons.delete',
                 'coupons.manage',
+
+                'memberships.view',
+                'memberships.create',
+                'memberships.edit',
+                'memberships.delete',
+                'memberships.assign',
+                'memberships.history',
 
                 'reviews.view',
                 'reviews.edit',

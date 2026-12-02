@@ -77,6 +77,14 @@ class DatabaseSeeder extends Seeder
 
             CouponSeeder::class,
 
+            /*
+            |--------------------------------------------------------------------------
+            | 8. Membership Management
+            |--------------------------------------------------------------------------
+            */
+
+            MembershipTierSeeder::class,
+
         ]);
     }
 }

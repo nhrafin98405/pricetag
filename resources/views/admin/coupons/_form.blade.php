@@ -3,7 +3,10 @@ $isEdit = $coupon->exists;
 
 $selectedScope = old('discount_scope', $coupon->discount_scope ?? 'order');
 $selectedType = old('discount_type', $coupon->discount_type ?? 'percentage');
-$selectedApplication = old('application_type', $coupon->application_type ?? 'coupon');
+$selectedApplication = old(
+    'application_type',
+    $coupon->application_type ?? ($applicationType ?? 'coupon')
+);
 
 $selectedTargets = old('target_ids', $coupon->target_ids ?? []);
 $selectedTargets = array_map('strval', (array) $selectedTargets);

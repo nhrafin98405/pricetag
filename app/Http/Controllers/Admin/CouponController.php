@@ -16,6 +16,19 @@ class CouponController extends Controller
 {
     public function index(Request $request): View
     {
+        // Dynamic tab counts (independent of search and status filters).
+        $allRulesCount = Coupon::count();
+
+        $couponCount = Coupon::where(
+            'application_type',
+            Coupon::APPLICATION_COUPON
+        )->count();
+
+        $automaticCount = Coupon::where(
+            'application_type',
+            Coupon::APPLICATION_AUTOMATIC
+        )->count();
+
         $coupons = Coupon::query()
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = trim($request->input('search'));
@@ -44,13 +57,25 @@ class CouponController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.coupons.index', compact('coupons'));
+        return view('admin.coupons.index', compact(
+            'coupons',
+            'allRulesCount',
+            'couponCount',
+            'automaticCount'
+        ));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        $applicationType = $request->query('application_type', 'coupon');
+
+        if (! in_array($applicationType, ['coupon', 'automatic'], true)) {
+            $applicationType = 'coupon';
+        }
+
         return view('admin.coupons.create', [
             'coupon' => new Coupon(),
+            'applicationType' => $applicationType,
             'products' => Product::orderBy('name')->get(['id', 'name']),
             'categories' => Category::orderBy('name')->get(['id', 'name']),
             'collections' => Collection::orderBy('name')->get(['id', 'name']),
@@ -65,9 +90,13 @@ class CouponController extends Controller
 
         Coupon::create($data);
 
+        $ruleType = $data['application_type'] === Coupon::APPLICATION_AUTOMATIC
+            ? 'Automatic Discount'
+            : 'Coupon';
+
         return redirect()
             ->route('admin.coupons.index')
-            ->with('success', 'Coupon created successfully.');
+            ->with('success', "{$ruleType} created successfully.");
     }
 
     public function edit(Coupon $coupon): View
@@ -86,9 +115,13 @@ class CouponController extends Controller
 
         $coupon->update($data);
 
+        $ruleType = $data['application_type'] === Coupon::APPLICATION_AUTOMATIC
+            ? 'Automatic Discount'
+            : 'Coupon';
+
         return redirect()
             ->route('admin.coupons.index')
-            ->with('success', 'Coupon updated successfully.');
+            ->with('success', "{$ruleType} updated successfully.");
     }
 
     public function destroy(Coupon $coupon): RedirectResponse

@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\InventoryStockController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\MembershipTierController;
 
 /*
 |--------------------------------------------------------------------------
@@ -91,9 +92,22 @@ Route::prefix('admin')
 
         Route::resource('collections', CollectionController::class)
             ->except(['show']);
-            
+
         Route::resource('coupons', CouponController::class)
             ->except(['show']);
+
+/*
+|--------------------------------------------------------------------------
+| Membership Tier Management
+|--------------------------------------------------------------------------
+*/
+
+        Route::resource('membership-tiers', MembershipTierController::class)
+            ->except(['show'])
+            ->middlewareFor('index', 'permission:memberships.view')
+            ->middlewareFor(['create', 'store'], 'permission:memberships.create')
+            ->middlewareFor(['edit', 'update'], 'permission:memberships.edit')
+            ->middlewareFor('destroy', 'permission:memberships.delete');
 
         Route::resource('attributes', \App\Http\Controllers\Admin\AttributeController::class)
             ->except(['show']);

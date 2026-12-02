@@ -14,6 +14,12 @@ class CouponSeeder extends Seeder
             ->where('email', 'admin@pricetag.com')
             ->first();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Coupon Demo Records
+        |--------------------------------------------------------------------------
+        */
+
         $coupons = [
             [
                 'name' => 'Welcome 10% Off',
@@ -134,6 +140,90 @@ class CouponSeeder extends Seeder
             Coupon::firstOrCreate(
                 ['code' => $code],
                 $couponData
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Automatic Discount Demo Records
+        |--------------------------------------------------------------------------
+        */
+
+        $automaticDiscounts = [
+            [
+                'name' => 'Automatic 10% Off',
+                'application_type' => Coupon::APPLICATION_AUTOMATIC,
+                'code' => null,
+                'description' => 'Automatically apply 10% discount on eligible orders.',
+                'discount_scope' => Coupon::SCOPE_ORDER,
+                'target_ids' => null,
+                'discount_type' => 'percentage',
+                'discount_value' => 10,
+                'maximum_discount_amount' => 500,
+                'minimum_order_amount' => 1500,
+                'minimum_quantity' => null,
+                'usage_limit' => null,
+                'usage_limit_per_customer' => null,
+                'usage_count' => 0,
+                'is_first_order_only' => false,
+                'is_free_shipping' => false,
+                'individual_use' => false,
+                'is_stackable' => true,
+                'exclude_sale_items' => false,
+                'priority' => 10,
+                'starts_at' => now(),
+                'expires_at' => now()->addMonths(3),
+                'status' => true,
+                'sort_order' => 5,
+                'settings' => null,
+                'metadata' => [
+                    'seeded' => true,
+                    'environment' => 'development',
+                ],
+                'created_by' => $admin?->id,
+            ],
+
+            [
+                'name' => 'Automatic Flat 300 Off',
+                'application_type' => Coupon::APPLICATION_AUTOMATIC,
+                'code' => null,
+                'description' => 'Automatically apply flat BDT 300 discount on eligible orders.',
+                'discount_scope' => Coupon::SCOPE_ORDER,
+                'target_ids' => null,
+                'discount_type' => 'fixed',
+                'discount_value' => 300,
+                'maximum_discount_amount' => null,
+                'minimum_order_amount' => 3000,
+                'minimum_quantity' => null,
+                'usage_limit' => null,
+                'usage_limit_per_customer' => null,
+                'usage_count' => 0,
+                'is_first_order_only' => false,
+                'is_free_shipping' => false,
+                'individual_use' => false,
+                'is_stackable' => false,
+                'exclude_sale_items' => false,
+                'priority' => 20,
+                'starts_at' => now(),
+                'expires_at' => now()->addMonths(3),
+                'status' => true,
+                'sort_order' => 6,
+                'settings' => null,
+                'metadata' => [
+                    'seeded' => true,
+                    'environment' => 'development',
+                ],
+                'created_by' => $admin?->id,
+            ],
+        ];
+
+        foreach ($automaticDiscounts as $discountData) {
+            Coupon::firstOrCreate(
+                [
+                    'name' => $discountData['name'],
+                    'application_type' => Coupon::APPLICATION_AUTOMATIC,
+                ],
+                $discountData
             );
         }
     }

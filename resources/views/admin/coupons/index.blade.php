@@ -1,7 +1,9 @@
 @extends('layouts.admin.app')
 
 @section('content')
-<div class="page-wrapper">
+
+
+<div class="page-wrapper coupon-page">
     <div class="page-content">
 
         {{-- Breadcrumb --}}
@@ -24,19 +26,60 @@
             </div>
         </div>
 
-        {{-- Page Header --}}
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
-            <div>
-                <h5 class="mb-1">Coupons & Discounts</h5>
-                <p class="text-muted mb-0">
-                    Manage coupon codes and automatic discount rules.
-                </p>
-            </div>
+        @php
+        $activeTab = request('application_type', 'all');
 
-            <a href="{{ route('admin.coupons.create') }}" class="btn btn-primary">
-                <i class="bx bx-plus me-1"></i>
-                Add New Rule
-            </a>
+        if (! in_array($activeTab, ['all', 'coupon', 'automatic'], true)) {
+        $activeTab = 'all';
+        }
+
+        $allTabUrl = route(
+        'admin.coupons.index',
+        request()->except(['application_type', 'page'])
+        );
+
+        $couponTabUrl = route(
+        'admin.coupons.index',
+        array_merge(request()->except('page'), [
+        'application_type' => 'coupon',
+        ])
+        );
+
+        $automaticTabUrl = route(
+        'admin.coupons.index',
+        array_merge(request()->except('page'), [
+        'application_type' => 'automatic',
+        ])
+        );
+
+        $createUrl = route('admin.coupons.create', [
+        'application_type' => $activeTab === 'automatic'
+        ? 'automatic'
+        : 'coupon',
+        ]);
+        @endphp
+
+        {{-- Page Header --}}
+        <div class="coupon-header mb-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="text-primary fs-4">
+                            <i class="bx bx-purchase-tag"></i>
+                        </span>
+                        <h5 class="mb-0">Coupons & Discounts</h5>
+                    </div>
+
+                    <p class="text-muted mb-0">
+                        Manage coupon codes and automatic discount rules.
+                    </p>
+                </div>
+
+                <a href="{{ $createUrl }}" class="btn btn-primary px-3">
+                    <i class="bx bx-plus me-1"></i>
+                    Add New Rule
+                </a>
+            </div>
         </div>
 
         {{-- Flash Messages --}}
@@ -45,7 +88,9 @@
             <i class="bx bx-check-circle me-1"></i>
             {{ session('success') }}
 
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"></button>
         </div>
         @endif
 
@@ -54,104 +99,206 @@
             <i class="bx bx-error-circle me-1"></i>
             {{ session('error') }}
 
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"></button>
         </div>
         @endif
 
-        {{-- Coupon List --}}
-        <div class="card">
-            <div class="card-header bg-transparent">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <h6 class="mb-0">All Coupons & Discounts</h6>
+        {{-- Coupon List Card --}}
+        <div class="card coupon-main-card">
 
-                    <span class="badge bg-light text-dark border">
-                        Total: {{ $coupons->total() }}
+            <div class="card-header bg-transparent py-3">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                        <h6 class="mb-1">Coupon & Discount Rules</h6>
+                        <small class="text-muted">
+                            View and manage all promotional rules
+                        </small>
+                    </div>
+
+                    <span class="coupon-total-badge">
+                        <i class="bx bx-layer text-primary fs-6"></i>
+                        Total Results:
+                        <strong>{{ $coupons->total() }}</strong>
                     </span>
                 </div>
             </div>
 
             <div class="card-body">
 
+                {{-- Coupon & Discount Summary Cards --}}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 mb-4">
+
+                    {{-- All Rules --}}
+                    <div class="col">
+                        <a href="{{ $allTabUrl }}" class="text-decoration-none">
+                            <div class="card radius-10 h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div>
+                                            <p class="mb-0 text-white">All Rules</p>
+                                            <h4 class="my-1 text-white">
+                                                {{ $allRulesCount }}
+                                            </h4>
+                                            <p class="mb-0 font-13 text-white">
+                                                Total Coupons & Discounts
+                                            </p>
+                                        </div>
+
+                                        <div class="widgets-icons bg-light-transparent text-white ms-auto">
+                                            <i class="bx bx-grid-alt"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    {{-- Coupon Codes --}}
+                    <div class="col">
+                        <a href="{{ $couponTabUrl }}" class="text-decoration-none">
+                            <div class="card radius-10 h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div>
+                                            <p class="mb-0 text-white">Coupon Codes</p>
+                                            <h4 class="my-1 text-white">
+                                                {{ $couponCount }}
+                                            </h4>
+                                            <p class="mb-0 font-13 text-white">
+                                                Total Coupon Rules
+                                            </p>
+                                        </div>
+
+                                        <div class="widgets-icons bg-light-transparent text-white ms-auto">
+                                            <i class="bx bx-purchase-tag"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    {{-- Automatic Discounts --}}
+                    <div class="col">
+                        <a href="{{ $automaticTabUrl }}" class="text-decoration-none">
+                            <div class="card radius-10 h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div>
+                                            <p class="mb-0 text-white">Automatic Discounts</p>
+                                            <h4 class="my-1 text-white">
+                                                {{ $automaticCount }}
+                                            </h4>
+                                            <p class="mb-0 font-13 text-white">
+                                                Total Automatic Rules
+                                            </p>
+                                        </div>
+
+                                        <div class="widgets-icons bg-light-transparent text-white ms-auto">
+                                            <i class="bx bx-gift"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                </div>
+
                 {{-- Search & Filters --}}
                 <form method="GET"
                     action="{{ route('admin.coupons.index') }}"
-                    class="row g-3 mb-4">
+                    class="coupon-filter-card mb-4">
 
-                    <div class="col-xl-4 col-md-6">
-                        <label class="form-label">Search</label>
+                    <div class="row g-3">
 
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bx bx-search"></i>
-                            </span>
+                        <div class="col-xl-4 col-md-6">
+                            <label class="form-label fw-semibold">
+                                Search Rules
+                            </label>
 
-                            <input
-                                type="text"
-                                name="search"
-                                class="form-control"
-                                placeholder="Search by name or code..."
-                                value="{{ request('search') }}">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bx bx-search"></i>
+                                </span>
+
+                                <input
+                                    type="text"
+                                    name="search"
+                                    class="form-control"
+                                    placeholder="Search by name or code..."
+                                    value="{{ request('search') }}">
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="col-xl-3 col-md-6">
-                        <label class="form-label">Application Type</label>
+                        <div class="col-xl-3 col-md-6">
+                            <label class="form-label fw-semibold">
+                                Application Type
+                            </label>
 
-                        <select name="application_type" class="form-select">
-                            <option value="">All Types</option>
+                            <select name="application_type" class="form-select">
+                                <option value="">All Types</option>
 
-                            <option value="coupon"
-                                @selected(request('application_type')==='coupon' )>
-                                Coupon
-                            </option>
+                                <option value="coupon"
+                                    @selected(request('application_type')==='coupon' )>
+                                    Coupon
+                                </option>
 
-                            <option value="automatic"
-                                @selected(request('application_type')==='automatic' )>
-                                Automatic Discount
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="col-xl-3 col-md-6">
-                        <label class="form-label">Status</label>
-
-                        <select name="status" class="form-select">
-                            <option value="">All Status</option>
-
-                            <option value="1"
-                                @selected(request('status')==='1' )>
-                                Active
-                            </option>
-
-                            <option value="0"
-                                @selected(request('status')==='0' )>
-                                Inactive
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="col-xl-2 col-md-6">
-                        <label class="form-label d-none d-xl-block">&nbsp;</label>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary flex-grow-1">
-                                <i class="bx bx-filter-alt me-1"></i>
-                                Filter
-                            </button>
-
-                            <a href="{{ route('admin.coupons.index') }}"
-                                class="btn btn-light border"
-                                title="Reset Filters">
-                                <i class="bx bx-refresh"></i>
-                            </a>
+                                <option value="automatic"
+                                    @selected(request('application_type')==='automatic' )>
+                                    Automatic Discount
+                                </option>
+                            </select>
                         </div>
-                    </div>
 
+                        <div class="col-xl-3 col-md-6">
+                            <label class="form-label fw-semibold">
+                                Status
+                            </label>
+
+                            <select name="status" class="form-select">
+                                <option value="">All Status</option>
+
+                                <option value="1"
+                                    @selected(request('status')==='1' )>
+                                    Active
+                                </option>
+
+                                <option value="0"
+                                    @selected(request('status')==='0' )>
+                                    Inactive
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-xl-2 col-md-6">
+                            <label class="form-label d-none d-xl-block">
+                                &nbsp;
+                            </label>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit"
+                                    class="btn btn-primary flex-grow-1">
+                                    <i class="bx bx-filter-alt me-1"></i>
+                                    Filter
+                                </button>
+
+                                <a href="{{ route('admin.coupons.index') }}"
+                                    class="btn btn-light border"
+                                    title="Reset Filters">
+                                    <i class="bx bx-refresh fs-5"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
                 </form>
 
                 {{-- Table --}}
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 coupon-table">
 
                         <thead class="table-light">
                             <tr>
@@ -205,10 +352,12 @@
                                 <td>
                                     @if($coupon->application_type === 'automatic')
                                     <span class="badge bg-info text-dark">
+                                        <i class="bx bx-gift me-1"></i>
                                         Automatic
                                     </span>
                                     @else
                                     <span class="badge bg-primary">
+                                        <i class="bx bx-purchase-tag me-1"></i>
                                         Coupon
                                     </span>
                                     @endif
@@ -259,6 +408,7 @@
                                 <td>
                                     @if($coupon->status)
                                     <span class="badge bg-success">
+                                        <i class="bx bx-check-circle me-1"></i>
                                         Active
                                     </span>
                                     @else
@@ -273,7 +423,7 @@
                                     <div class="d-flex align-items-center justify-content-center gap-2">
 
                                         <a href="{{ route('admin.coupons.edit', $coupon) }}"
-                                            class="btn btn-sm btn-outline-primary"
+                                            class="btn btn-sm btn-outline-primary coupon-action-btn"
                                             title="Edit">
                                             <i class="bx bx-edit"></i>
                                         </a>
@@ -288,7 +438,7 @@
 
                                             <button
                                                 type="submit"
-                                                class="btn btn-sm btn-outline-danger"
+                                                class="btn btn-sm btn-outline-danger coupon-action-btn"
                                                 title="Delete">
                                                 <i class="bx bx-trash"></i>
                                             </button>
@@ -313,7 +463,7 @@
                                         No coupon or discount rules are available.
                                     </p>
 
-                                    <a href="{{ route('admin.coupons.create') }}"
+                                    <a href="{{ $createUrl }}"
                                         class="btn btn-primary btn-sm">
                                         <i class="bx bx-plus me-1"></i>
                                         Create First Rule

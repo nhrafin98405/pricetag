@@ -190,6 +190,29 @@
                 </li>
             </ul>
         </li>
+        {{-- Membership Management --}}
+        @can('memberships.view')
+        <li class="{{ request()->routeIs('admin.membership-tiers.*') ? 'mm-active' : '' }}">
+
+            <a href="javascript:;" class="has-arrow">
+                <div class="parent-icon">
+                    <i class="bx bx-award"></i>
+                </div>
+                <div class="menu-title">Membership</div>
+            </a>
+
+            <ul>
+                {{-- Membership Tiers --}}
+                <li class="{{ request()->routeIs('admin.membership-tiers.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.membership-tiers.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Membership Tiers
+                    </a>
+                </li>
+            </ul>
+
+        </li>
+        @endcan
 
     </ul>
     <!--end navigation-->

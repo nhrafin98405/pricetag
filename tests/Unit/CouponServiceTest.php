@@ -109,4 +109,110 @@ class CouponServiceTest extends TestCase
             100
         );
     }
+
+    public function test_zero_percentage_discount_returns_zero(): void
+    {
+        $coupon = new Coupon([
+            'discount_type' => 'percentage',
+            'discount_value' => 0,
+        ]);
+
+        $discount = $this->couponService->calculateDiscount(
+            $coupon,
+            100
+        );
+
+        $this->assertSame(0.00, $discount);
+    }
+
+    public function test_one_hundred_percent_discount_equals_subtotal(): void
+    {
+        $coupon = new Coupon([
+            'discount_type' => 'percentage',
+            'discount_value' => 100,
+        ]);
+
+        $discount = $this->couponService->calculateDiscount(
+            $coupon,
+            100
+        );
+
+        $this->assertSame(100.00, $discount);
+    }
+
+    public function test_percentage_discount_is_rounded_to_two_decimal_places(): void
+    {
+        $coupon = new Coupon([
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ]);
+
+        $discount = $this->couponService->calculateDiscount(
+            $coupon,
+            100.06
+        );
+
+        $this->assertSame(10.01, $discount);
+    }
+
+    public function test_zero_subtotal_returns_zero_discount(): void
+    {
+        $coupon = new Coupon([
+            'discount_type' => 'fixed',
+            'discount_value' => 50,
+        ]);
+
+        $discount = $this->couponService->calculateDiscount(
+            $coupon,
+            0
+        );
+
+        $this->assertSame(0.00, $discount);
+    }
+
+    public function test_negative_discount_value_returns_zero(): void
+    {
+        $coupon = new Coupon([
+            'discount_type' => 'percentage',
+            'discount_value' => -10,
+        ]);
+
+        $discount = $this->couponService->calculateDiscount(
+            $coupon,
+            100
+        );
+
+        $this->assertSame(0.00, $discount);
+    }
+
+    public function test_maximum_discount_boundary_is_respected(): void
+    {
+        $coupon = new Coupon([
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+            'maximum_discount_amount' => 50,
+        ]);
+
+        $discount = $this->couponService->calculateDiscount(
+            $coupon,
+            500
+        );
+
+        $this->assertSame(50.00, $discount);
+    }
+
+    public function test_large_subtotal_percentage_discount_is_calculated_correctly(): void
+    {
+        $coupon = new Coupon([
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ]);
+
+        $discount = $this->couponService->calculateDiscount(
+            $coupon,
+            1000000
+        );
+
+        $this->assertSame(100000.00, $discount);
+    }
 }
