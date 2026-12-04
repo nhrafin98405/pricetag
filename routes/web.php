@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\MembershipTierController;
+use App\Http\Controllers\Admin\CustomerMembershipController;
 
 /*
 |--------------------------------------------------------------------------
@@ -96,7 +97,7 @@ Route::prefix('admin')
         Route::resource('coupons', CouponController::class)
             ->except(['show']);
 
-/*
+        /*
 |--------------------------------------------------------------------------
 | Membership Tier Management
 |--------------------------------------------------------------------------
@@ -108,6 +109,10 @@ Route::prefix('admin')
             ->middlewareFor(['create', 'store'], 'permission:memberships.create')
             ->middlewareFor(['edit', 'update'], 'permission:memberships.edit')
             ->middlewareFor('destroy', 'permission:memberships.delete');
+
+        Route::get('customer-memberships',[CustomerMembershipController::class, 'index'])
+            ->name('customer-memberships.index')
+            ->middleware('permission:memberships.view');
 
         Route::resource('attributes', \App\Http\Controllers\Admin\AttributeController::class)
             ->except(['show']);
