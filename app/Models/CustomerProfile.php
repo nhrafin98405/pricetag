@@ -23,8 +23,12 @@ class CustomerProfile extends Model
         'company_name',
         'notes',
         'avatar',
+
         'marketing_email_opt_in',
+        'marketing_email_opted_in_at',
+        'marketing_email_unsubscribed_at',
         'marketing_sms_opt_in',
+
         'status',
         'password_setup_status',
         'password_setup_sent_at',
@@ -38,9 +42,14 @@ class CustomerProfile extends Model
     {
         return [
             'date_of_birth' => 'date',
+
             'marketing_email_opt_in' => 'boolean',
+            'marketing_email_opted_in_at' => 'datetime',
+            'marketing_email_unsubscribed_at' => 'datetime',
             'marketing_sms_opt_in' => 'boolean',
+
             'status' => 'boolean',
+
             'password_setup_sent_at' => 'datetime',
             'password_setup_completed_at' => 'datetime',
             'last_order_at' => 'datetime',

@@ -69,7 +69,7 @@
                         <div class="d-flex align-items-center">
                             <div>
                                 <p class="mb-0 text-secondary">Total Tiers</p>
-                                <h4 class="my-1">{{ $allTiersCount }}</h4>
+                                <h4 class="my-1">{{ number_format($allTiersCount) }}</h4>
                                 <p class="mb-0 font-13">All membership tiers</p>
                             </div>
                             <div class="widgets-icons bg-light-primary text-primary ms-auto">
@@ -86,7 +86,7 @@
                         <div class="d-flex align-items-center">
                             <div>
                                 <p class="mb-0 text-secondary">Active Tiers</p>
-                                <h4 class="my-1">{{ $activeTiersCount }}</h4>
+                                <h4 class="my-1">{{ number_format($activeTiersCount) }}</h4>
                                 <p class="mb-0 font-13">Available for membership</p>
                             </div>
                             <div class="widgets-icons bg-light-success text-success ms-auto">
@@ -103,7 +103,7 @@
                         <div class="d-flex align-items-center">
                             <div>
                                 <p class="mb-0 text-secondary">Inactive Tiers</p>
-                                <h4 class="my-1">{{ $inactiveTiersCount }}</h4>
+                                <h4 class="my-1">{{ number_format($inactiveTiersCount) }}</h4>
                                 <p class="mb-0 font-13">Currently disabled</p>
                             </div>
                             <div class="widgets-icons bg-light-danger text-danger ms-auto">
@@ -139,11 +139,11 @@
                             <select name="status" class="form-select">
                                 <option value="">All Statuses</option>
                                 <option value="1"
-                                    {{ request('status') === '1' ? 'selected' : '' }}>
+                                    @selected(request('status')==='1' )>
                                     Active
                                 </option>
                                 <option value="0"
-                                    {{ request('status') === '0' ? 'selected' : '' }}>
+                                    @selected(request('status')==='0' )>
                                     Inactive
                                 </option>
                             </select>
@@ -216,6 +216,7 @@
 
                                 <td>
                                     @if($tier->discount_type && $tier->discount_value !== null)
+
                                     @if($tier->discount_type === \App\Models\MembershipTier::DISCOUNT_PERCENTAGE)
                                     <span class="fw-semibold">
                                         {{ number_format((float) $tier->discount_value, 2) }}%
@@ -226,30 +227,39 @@
                                     </span>
                                     @endif
 
-                                    @if($tier->maximum_discount_amount)
+                                    @if($tier->maximum_discount_amount !== null)
                                     <div class="small text-secondary">
                                         Max:
                                         {{ number_format((float) $tier->maximum_discount_amount, 2) }}
                                     </div>
                                     @endif
+
                                     @else
                                     <span class="text-secondary">No Discount</span>
                                     @endif
                                 </td>
 
+                                {{-- Correct calendar-month validity --}}
                                 <td>
-                                    @if($tier->validity_days)
-                                    {{ $tier->validity_days }} Days
+                                    @if($tier->validity_months !== null)
+                                    <span class="fw-semibold">
+                                        {{ $tier->validity_months }}
+                                        {{ $tier->validity_months === 1 ? 'Month' : 'Months' }}
+                                    </span>
                                     @else
-                                    <span class="text-secondary">Unlimited</span>
+                                    <span class="badge bg-light-success text-success">
+                                        Unlimited
+                                    </span>
                                     @endif
                                 </td>
 
                                 <td>
                                     @if($tier->upgrade_method === \App\Models\MembershipTier::UPGRADE_MANUAL)
                                     <span class="badge bg-info text-dark">Manual</span>
+
                                     @elseif($tier->upgrade_method === \App\Models\MembershipTier::UPGRADE_AUTOMATIC)
                                     <span class="badge bg-primary">Automatic</span>
+
                                     @else
                                     <span class="badge bg-secondary">Manual + Automatic</span>
                                     @endif

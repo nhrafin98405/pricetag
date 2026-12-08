@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\CustomerProfile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,6 +35,67 @@ class ProfileController extends Controller
 
         return Redirect::route('profile.edit')
             ->with('status', 'profile-updated');
+    }
+
+    /**
+     * Update customer promotional email consent.
+     */
+    public function updateMarketingEmailPreferences(
+        Request $request
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'marketing_email_opt_in' => [
+                'required',
+                'boolean',
+            ],
+        ]);
+
+        $user = $request->user();
+
+        abort_unless($user->hasRole('Customer'), 403);
+
+        $optIn = (bool) $validated['marketing_email_opt_in'];
+
+        DB::transaction(function () use ($user, $optIn) {
+            $customerProfile = CustomerProfile::query()
+                ->where('user_id', $user->id)
+                ->lockForUpdate()
+                ->first();
+
+            abort_unless(
+                $customerProfile && $customerProfile->status,
+                404
+            );
+
+            $currentlyOptedIn = (bool) $customerProfile->marketing_email_opt_in;
+
+            if ($optIn) {
+                $customerProfile->update([
+                    'marketing_email_opt_in' => true,
+
+                    'marketing_email_opted_in_at' =>
+                    $currentlyOptedIn
+                        ? $customerProfile->marketing_email_opted_in_at
+                        : now(),
+
+                    'marketing_email_unsubscribed_at' => null,
+                ]);
+
+                return;
+            }
+
+            $customerProfile->update([
+                'marketing_email_opt_in' => false,
+
+                'marketing_email_unsubscribed_at' =>
+                $currentlyOptedIn
+                    ? now()
+                    : $customerProfile->marketing_email_unsubscribed_at,
+            ]);
+        }, 3);
+
+        return Redirect::route('profile.edit')
+            ->with('status', 'marketing-email-preferences-updated');
     }
 
     /**

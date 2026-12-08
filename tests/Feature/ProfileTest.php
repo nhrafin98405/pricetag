@@ -27,6 +27,7 @@ class ProfileTest extends TestCase
             'user_id' => $user->id,
             'customer_code' => 'CUS-TEST-' . $user->id,
             'status' => true,
+            'marketing_email_opt_in' => false,
         ]);
 
         return $user;
@@ -102,7 +103,6 @@ class ProfileTest extends TestCase
 
         $this->assertGuest();
 
-        // Original user record must remain.
         $this->assertDatabaseHas('users', [
             'id' => $originalUserId,
         ]);
@@ -114,7 +114,6 @@ class ProfileTest extends TestCase
         $this->assertNull($deactivatedUser->email_verified_at);
         $this->assertNull($deactivatedUser->remember_token);
 
-        // Customer profile must be retained but deactivated.
         $profile = CustomerProfile::where('user_id', $originalUserId)->first();
 
         $this->assertNotNull($profile);
@@ -122,7 +121,6 @@ class ProfileTest extends TestCase
         $this->assertNotNull($profile->deactivated_at);
         $this->assertSame('customer', $profile->deactivation_source);
 
-        // The original email must be available for a new account.
         $newUser = User::factory()->create([
             'email' => $originalEmail,
         ]);
@@ -152,5 +150,103 @@ class ProfileTest extends TestCase
         $this->assertNotNull($profile);
         $this->assertTrue($profile->status);
         $this->assertNull($profile->deactivated_at);
+    }
+
+    public function test_customer_can_opt_in_to_marketing_emails(): void
+    {
+        $customer = $this->createCustomer();
+
+        $response = $this
+            ->actingAs($customer)
+            ->patch(route('profile.marketing-email-preferences.update'), [
+                'marketing_email_opt_in' => true,
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
+
+        $profile = CustomerProfile::where('user_id', $customer->id)->firstOrFail();
+
+        $this->assertTrue($profile->marketing_email_opt_in);
+        $this->assertNotNull($profile->marketing_email_opted_in_at);
+        $this->assertNull($profile->marketing_email_unsubscribed_at);
+    }
+
+    public function test_customer_can_opt_out_of_marketing_emails(): void
+    {
+        $customer = $this->createCustomer();
+
+        $profile = CustomerProfile::where('user_id', $customer->id)->firstOrFail();
+
+        $profile->update([
+            'marketing_email_opt_in' => true,
+            'marketing_email_opted_in_at' => now(),
+        ]);
+
+        $response = $this
+            ->actingAs($customer)
+            ->patch(route('profile.marketing-email-preferences.update'), [
+                'marketing_email_opt_in' => false,
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
+
+        $profile->refresh();
+
+        $this->assertFalse($profile->marketing_email_opt_in);
+        $this->assertNotNull($profile->marketing_email_opted_in_at);
+        $this->assertNotNull($profile->marketing_email_unsubscribed_at);
+    }
+
+    public function test_customer_can_opt_in_again_after_unsubscribing(): void
+    {
+        $customer = $this->createCustomer();
+
+        $profile = CustomerProfile::where('user_id', $customer->id)->firstOrFail();
+
+        $profile->update([
+            'marketing_email_opt_in' => false,
+            'marketing_email_opted_in_at' => now()->subDays(10),
+            'marketing_email_unsubscribed_at' => now()->subDays(2),
+        ]);
+
+        $response = $this
+            ->actingAs($customer)
+            ->patch(route('profile.marketing-email-preferences.update'), [
+                'marketing_email_opt_in' => true,
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
+
+        $profile->refresh();
+
+        $this->assertTrue($profile->marketing_email_opt_in);
+        $this->assertNotNull($profile->marketing_email_opted_in_at);
+        $this->assertNull($profile->marketing_email_unsubscribed_at);
+    }
+
+    public function test_non_customer_cannot_change_marketing_email_preferences(): void
+    {
+        $adminRole = Role::firstOrCreate([
+            'name' => 'Admin',
+            'guard_name' => 'web',
+        ]);
+
+        $admin = User::factory()->create();
+
+        $admin->assignRole($adminRole);
+
+        $response = $this
+            ->actingAs($admin)
+            ->patch(route('profile.marketing-email-preferences.update'), [
+                'marketing_email_opt_in' => true,
+            ]);
+
+        $response->assertForbidden();
     }
 }

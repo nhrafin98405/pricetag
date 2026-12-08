@@ -171,7 +171,8 @@
         @endcan
 
         <!-- Marketing Management -->
-        <li class="{{ request()->routeIs('admin.coupons.*') ? 'mm-active' : '' }}">
+        @canany(['coupons.view', 'email-campaigns.view'])
+        <li class="{{ request()->routeIs('admin.coupons.*', 'admin.email-campaigns.*') ? 'mm-active' : '' }}">
 
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon">
@@ -182,17 +183,31 @@
 
             <ul>
                 <!-- Coupons & Discounts -->
+                @can('coupons.view')
                 <li class="{{ request()->routeIs('admin.coupons.*') ? 'mm-active' : '' }}">
                     <a href="{{ route('admin.coupons.index') }}">
                         <i class="bx bx-radio-circle"></i>
                         Coupons & Discounts
                     </a>
                 </li>
+                @endcan
+
+                <!-- Email Campaigns -->
+                @can('email-campaigns.view')
+                <li class="{{ request()->routeIs('admin.email-campaigns.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.email-campaigns.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Email Campaigns
+                    </a>
+                </li>
+                @endcan
             </ul>
+
         </li>
+        @endcanany
         {{-- Membership Management --}}
         @can('memberships.view')
-        <li class="{{ request()->routeIs('admin.membership-tiers.*') ? 'mm-active' : '' }}">
+        <li class="{{ request()->routeIs('admin.membership-tiers.*', 'admin.customer-memberships.*') ? 'mm-active' : '' }}">
 
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon">
@@ -207,6 +222,14 @@
                     <a href="{{ route('admin.membership-tiers.index') }}">
                         <i class="bx bx-radio-circle"></i>
                         Membership Tiers
+                    </a>
+                </li>
+
+                {{-- Customer Memberships --}}
+                <li class="{{ request()->routeIs('admin.customer-memberships.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.customer-memberships.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Customer Memberships
                     </a>
                 </li>
             </ul>

@@ -192,10 +192,11 @@ class MembershipTierController extends Controller
                 'min:0',
             ],
 
-            'validity_days' => [
+            'validity_months' => [
                 'nullable',
                 'integer',
                 'min:1',
+                'max:1200',
             ],
 
             'upgrade_method' => [

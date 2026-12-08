@@ -18,6 +18,8 @@ use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\MembershipTierController;
 use App\Http\Controllers\Admin\CustomerMembershipController;
+use App\Http\Controllers\Admin\EmailCampaignController;
+use App\Http\Controllers\EmailCampaignUnsubscribeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,6 +33,29 @@ Route::get('/', [HomeController::class, 'index'])
 Route::resource('cart', CartController::class)
     ->only(['index', 'store', 'update', 'destroy'])
     ->names('store.cart');
+
+/*
+|--------------------------------------------------------------------------
+| Promotional Email Unsubscribe
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/email-campaigns/unsubscribe/{recipient}',
+    [EmailCampaignUnsubscribeController::class, 'show']
+)
+    ->middleware('signed')
+    ->whereNumber('recipient')
+    ->name('email-campaigns.unsubscribe');
+
+Route::post(
+    '/email-campaigns/unsubscribe/{recipient}',
+    [EmailCampaignUnsubscribeController::class, 'unsubscribe']
+)
+    ->middleware('signed')
+    ->whereNumber('recipient')
+    ->name('email-campaigns.unsubscribe.submit');
+
 
 /*
 |--------------------------------------------------------------------------
@@ -98,6 +123,40 @@ Route::prefix('admin')
             ->except(['show']);
 
         /*
+        |--------------------------------------------------------------------------
+        | Email Campaign Management
+        |--------------------------------------------------------------------------
+        */
+
+        Route::resource('email-campaigns', EmailCampaignController::class)
+            ->parameters(['email-campaigns' => 'emailCampaign'])
+            ->except(['show'])
+            ->middlewareFor('index', 'permission:email-campaigns.view')
+            ->middlewareFor(['create', 'store'], 'permission:email-campaigns.create')
+            ->middlewareFor(['edit', 'update'], 'permission:email-campaigns.edit')
+            ->middlewareFor('destroy', 'permission:email-campaigns.delete');
+
+        Route::get('email-campaigns/{emailCampaign}/recipients', [
+            EmailCampaignController::class,
+            'recipients',
+        ])
+            ->middleware('permission:email-campaigns.view')
+            ->name('email-campaigns.recipients');
+
+        Route::middleware('permission:email-campaigns.manage')->group(function () {
+
+            Route::post('email-campaigns/{emailCampaign}/send-now', [
+                EmailCampaignController::class,
+                'sendNow',
+            ])->name('email-campaigns.send-now');
+
+            Route::post('email-campaigns/{emailCampaign}/cancel', [
+                EmailCampaignController::class,
+                'cancel',
+            ])->name('email-campaigns.cancel');
+        });
+
+        /*
 |--------------------------------------------------------------------------
 | Membership Tier Management
 |--------------------------------------------------------------------------
@@ -110,8 +169,56 @@ Route::prefix('admin')
             ->middlewareFor(['edit', 'update'], 'permission:memberships.edit')
             ->middlewareFor('destroy', 'permission:memberships.delete');
 
-        Route::get('customer-memberships',[CustomerMembershipController::class, 'index'])
-            ->name('customer-memberships.index')
+        /*
+|--------------------------------------------------------------------------
+| Customer Membership Management
+|--------------------------------------------------------------------------
+*/
+
+        Route::get('customer-memberships', [
+            CustomerMembershipController::class,
+            'index',
+        ])->name('customer-memberships.index')
+            ->middleware('permission:memberships.view');
+
+        Route::middleware('permission:memberships.create')->group(function () {
+            Route::post('customer-memberships/{customer}/assign', [
+                CustomerMembershipController::class,
+                'assign',
+            ])->name('customer-memberships.assign');
+        });
+
+        Route::middleware('permission:memberships.edit')->group(function () {
+            Route::post('customer-memberships/{customer}/change-tier', [
+                CustomerMembershipController::class,
+                'changeTier',
+            ])->name('customer-memberships.change-tier');
+
+            Route::post('customer-memberships/{customer}/renew', [
+                CustomerMembershipController::class,
+                'renew',
+            ])->name('customer-memberships.renew');
+
+            Route::post('customer-memberships/{customer}/suspend', [
+                CustomerMembershipController::class,
+                'suspend',
+            ])->name('customer-memberships.suspend');
+
+            Route::post('customer-memberships/{customer}/reactivate', [
+                CustomerMembershipController::class,
+                'reactivate',
+            ])->name('customer-memberships.reactivate');
+
+            Route::post('customer-memberships/{customer}/cancel', [
+                CustomerMembershipController::class,
+                'cancel',
+            ])->name('customer-memberships.cancel');
+        });
+
+        Route::get('customer-memberships/{customer}/history', [
+            CustomerMembershipController::class,
+            'history',
+        ])->name('customer-memberships.history')
             ->middleware('permission:memberships.view');
 
         Route::resource('attributes', \App\Http\Controllers\Admin\AttributeController::class)
@@ -166,6 +273,11 @@ Route::middleware(['auth', 'customer.active'])->group(function () {
 
     Route::patch('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
+
+    Route::patch('/profile/marketing-email-preferences', [
+        ProfileController::class,
+        'updateMarketingEmailPreferences',
+    ])->name('profile.marketing-email-preferences.update');
 
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');

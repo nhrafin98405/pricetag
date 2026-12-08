@@ -185,21 +185,22 @@ $benefits = [''];
                 </div>
 
                 <div class="col-md-4">
-                    <label class="form-label">Membership Validity (Days)</label>
+                    <label class="form-label">Membership Validity (Months)</label>
 
                     <input type="number"
-                        name="validity_days"
+                        name="validity_months"
                         min="1"
-                        class="form-control @error('validity_days') is-invalid @enderror"
-                        value="{{ old('validity_days', $tier->validity_days) }}"
-                        placeholder="Leave empty for unlimited">
+                        max="1200"
+                        class="form-control @error('validity_months') is-invalid @enderror"
+                        value="{{ old('validity_months', $tier->validity_months) }}"
+                        placeholder="Example: 6">
 
-                    @error('validity_days')
+                    @error('validity_months')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
 
                     <small class="text-secondary">
-                        Empty means unlimited validity.
+                        Enter duration in calendar months. Empty means unlimited validity.
                     </small>
                 </div>
             </div>

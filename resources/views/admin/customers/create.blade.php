@@ -305,21 +305,6 @@
                         </div>
 
                         <div class="card-body">
-
-                            <div class="form-check mb-3">
-                                <input
-                                    type="checkbox"
-                                    id="marketing_email_opt_in"
-                                    name="marketing_email_opt_in"
-                                    value="1"
-                                    class="form-check-input"
-                                    @checked(old('marketing_email_opt_in'))>
-
-                                <label for="marketing_email_opt_in" class="form-check-label">
-                                    Subscribe to Marketing Emails
-                                </label>
-                            </div>
-
                             <div class="form-check">
                                 <input
                                     type="checkbox"
@@ -334,6 +319,10 @@
                                 </label>
                             </div>
 
+                            <small class="text-muted d-block mt-2">
+                                Promotional email preferences are managed by the customer
+                                from their account settings and require their explicit consent.
+                            </small>
                         </div>
                     </div>
 
@@ -429,7 +418,10 @@
 
             if (avatarPaths[gender]) {
                 avatarImage.src = avatarPaths[gender];
-                avatarImage.alt = gender === 'male' ? 'Male Customer Avatar' : 'Female Customer Avatar';
+
+                avatarImage.alt = gender === 'male' ?
+                    'Male Customer Avatar' :
+                    'Female Customer Avatar';
 
                 avatarGenderLabel.textContent =
                     gender.charAt(0).toUpperCase() + gender.slice(1) + ' Avatar';

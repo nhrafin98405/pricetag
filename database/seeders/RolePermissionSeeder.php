@@ -103,6 +103,13 @@ class RolePermissionSeeder extends Seeder
             'memberships.assign',
             'memberships.history',
 
+            // Email Campaigns
+            'email-campaigns.view',
+            'email-campaigns.create',
+            'email-campaigns.edit',
+            'email-campaigns.delete',
+            'email-campaigns.manage',
+
             // Reviews
             'reviews.view',
             'reviews.create',

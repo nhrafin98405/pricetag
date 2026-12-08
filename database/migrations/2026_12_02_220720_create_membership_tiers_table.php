@@ -24,7 +24,7 @@ return new class extends Migration
             $table->decimal('maximum_discount_amount', 12, 2)->nullable();
 
             // Membership validity: null means no fixed expiry
-            $table->unsignedInteger('validity_days')->nullable();
+            $table->unsignedSmallInteger('validity_months')->nullable();
 
             // manual, automatic, both
             $table->string('upgrade_method')->default('both');

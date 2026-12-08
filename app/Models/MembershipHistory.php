@@ -10,13 +10,17 @@ class MembershipHistory extends Model
 {
     use HasFactory;
 
+    // Membership change types
     public const CHANGE_ASSIGNED = 'assigned';
     public const CHANGE_UPGRADED = 'upgraded';
     public const CHANGE_DOWNGRADED = 'downgraded';
     public const CHANGE_RENEWED = 'renewed';
     public const CHANGE_EXPIRED = 'expired';
+    public const CHANGE_SUSPENDED = 'suspended';
+    public const CHANGE_REACTIVATED = 'reactivated';
     public const CHANGE_CANCELLED = 'cancelled';
 
+    // Change sources
     public const SOURCE_MANUAL = 'manual';
     public const SOURCE_AUTOMATIC = 'automatic';
 

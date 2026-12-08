@@ -29,7 +29,7 @@ class MembershipTier extends Model
         'discount_type',
         'discount_value',
         'maximum_discount_amount',
-        'validity_days',
+        'validity_months',
         'upgrade_method',
         'minimum_purchase_amount',
         'minimum_completed_orders',
@@ -46,7 +46,7 @@ class MembershipTier extends Model
             'maximum_discount_amount' => 'decimal:2',
             'minimum_purchase_amount' => 'decimal:2',
             'minimum_completed_orders' => 'integer',
-            'validity_days' => 'integer',
+            'validity_months' => 'integer',
             'status' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -70,6 +70,14 @@ class MembershipTier extends Model
         return $this->hasMany(
             MembershipHistory::class,
             'new_tier_id'
+        );
+    }
+
+    public function emailCampaigns(): HasMany
+    {
+        return $this->hasMany(
+            EmailCampaign::class,
+            'membership_tier_id'
         );
     }
 

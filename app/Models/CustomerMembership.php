@@ -69,6 +69,14 @@ class CustomerMembership extends Model
         );
     }
 
+    public function emailReminders(): HasMany
+    {
+        return $this->hasMany(
+            MembershipEmailReminder::class,
+            'customer_membership_id'
+        );
+    }
+
     public function scopeActive($query)
     {
         return $query->where('status', self::STATUS_ACTIVE);

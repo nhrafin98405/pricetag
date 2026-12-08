@@ -13,16 +13,19 @@ class MembershipTierSeeder extends Seeder
             [
                 'name' => 'Silver',
                 'slug' => 'silver',
+                'validity_months' => 2,
                 'sort_order' => 1,
             ],
             [
                 'name' => 'Gold',
                 'slug' => 'gold',
+                'validity_months' => 6,
                 'sort_order' => 2,
             ],
             [
                 'name' => 'Platinum',
                 'slug' => 'platinum',
+                'validity_months' => 12,
                 'sort_order' => 3,
             ],
         ];
@@ -33,7 +36,7 @@ class MembershipTierSeeder extends Seeder
                     'slug' => $tier['slug'],
                 ]);
 
-            // Create only if the tier does not exist.
+            // Create default tier with initial configuration.
             if (! $membershipTier->exists) {
                 $membershipTier->fill([
                     'name' => $tier['name'],
@@ -42,7 +45,7 @@ class MembershipTierSeeder extends Seeder
                     'discount_type' => null,
                     'discount_value' => null,
                     'maximum_discount_amount' => null,
-                    'validity_days' => null,
+                    'validity_months' => $tier['validity_months'],
                     'upgrade_method' => MembershipTier::UPGRADE_BOTH,
                     'minimum_purchase_amount' => null,
                     'minimum_completed_orders' => null,
@@ -56,7 +59,7 @@ class MembershipTierSeeder extends Seeder
                 continue;
             }
 
-            // Restore an existing soft-deleted default tier.
+            // Restore soft-deleted default tier without overwriting its configuration.
             if ($membershipTier->trashed()) {
                 $membershipTier->restore();
             }

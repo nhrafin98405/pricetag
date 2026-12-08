@@ -151,7 +151,6 @@ class CustomerController extends Controller
 
             'gender' => ['required', Rule::in(['male', 'female'])],
 
-            'marketing_email_opt_in' => ['sometimes', 'boolean'],
             'marketing_sms_opt_in' => ['sometimes', 'boolean'],
 
             'status' => ['sometimes', 'boolean'],
@@ -200,8 +199,10 @@ class CustomerController extends Controller
                 'company_name' => $validated['company_name'] ?? null,
                 'notes' => $validated['notes'] ?? null,
 
-                'marketing_email_opt_in' =>
-                $request->boolean('marketing_email_opt_in'),
+                // Promotional email requires customer consent.
+                'marketing_email_opt_in' => false,
+                'marketing_email_opted_in_at' => null,
+                'marketing_email_unsubscribed_at' => null,
 
                 'marketing_sms_opt_in' =>
                 $request->boolean('marketing_sms_opt_in'),
@@ -378,7 +379,6 @@ class CustomerController extends Controller
 
             'gender' => ['required', Rule::in(['male', 'female'])],
 
-            'marketing_email_opt_in' => ['sometimes', 'boolean'],
             'marketing_sms_opt_in' => ['sometimes', 'boolean'],
 
             'status' => ['sometimes', 'boolean'],
@@ -444,8 +444,8 @@ class CustomerController extends Controller
                 'gender' => $validated['gender'],
                 'avatar' => $validated['gender'],
 
-                'marketing_email_opt_in' =>
-                $request->boolean('marketing_email_opt_in'),
+                // Promotional email consent is customer-controlled.
+                // Admin updates must never modify these fields.
 
                 'marketing_sms_opt_in' =>
                 $request->boolean('marketing_sms_opt_in'),
