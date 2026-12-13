@@ -12,7 +12,7 @@
 <script src="{{ asset('admin/assets/plugins/datatable/js/dataTables.bootstrap5.min.js') }}"></script>
 
 <script>
-    $(document).ready(function () {
+    $(document).ready(function() {
         if ($('#Transaction-History').length) {
             $('#Transaction-History').DataTable({
                 lengthMenu: [
@@ -30,7 +30,10 @@
 <script src="{{ asset('admin/assets/js/app.js') }}"></script>
 
 <script>
-    document.querySelectorAll('.product-list, .customers-list').forEach(function (element) {
+    document.querySelectorAll('.product-list, .customers-list').forEach(function(element) {
         new PerfectScrollbar(element);
     });
 </script>
+
+{{-- Page Specific Scripts --}}
+@stack('scripts')
