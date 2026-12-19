@@ -58,6 +58,8 @@ class MembershipTargetServiceTest extends TestCase
             'customer_code' => 'CUS-TARGET-' . $this->customer->id,
             'status' => true,
             'marketing_email_opt_in' => false,
+            'membership_opt_in' => true,
+            'membership_opted_in_at' => now(),
         ]);
 
         $this->admin = User::factory()->create();
@@ -340,7 +342,6 @@ class MembershipTargetServiceTest extends TestCase
 
         $membership->refresh();
 
-        // Purchase amount is met, but completed order count is not.
         $this->assertSame(
             $silver->id,
             $membership->membership_tier_id
@@ -355,7 +356,6 @@ class MembershipTargetServiceTest extends TestCase
 
         $membership->refresh();
 
-        // Both configured criteria are now satisfied.
         $this->assertSame(
             $gold->id,
             $membership->membership_tier_id
@@ -377,7 +377,7 @@ class MembershipTargetServiceTest extends TestCase
             1
         );
 
-        $gold = $this->createTier(
+        $this->createTier(
             'Gold',
             'gold',
             6,
@@ -403,7 +403,6 @@ class MembershipTargetServiceTest extends TestCase
 
         $membership->refresh();
 
-        // Net purchase = 1200 - 300 = 900.
         $this->assertSame(
             $silver->id,
             $membership->membership_tier_id
@@ -464,7 +463,6 @@ class MembershipTargetServiceTest extends TestCase
 
         $membership->refresh();
 
-        // Pending refund does not reduce qualifying purchase.
         $this->assertSame(
             $gold->id,
             $membership->membership_tier_id
@@ -550,7 +548,7 @@ class MembershipTargetServiceTest extends TestCase
             1
         );
 
-        $gold = $this->createTier(
+        $this->createTier(
             'Gold',
             'gold',
             6,
@@ -568,7 +566,6 @@ class MembershipTargetServiceTest extends TestCase
             now()->addMinute()
         );
 
-        // Old order belongs to the original membership cycle.
         $this->travelTo(
             $oldOrder->completed_at->copy()->addMinute()
         );
@@ -578,7 +575,6 @@ class MembershipTargetServiceTest extends TestCase
             $this->admin
         );
 
-        // Move forward before manual reassignment.
         $this->travel(1)->minute();
 
         $reassignedMembership = $this->membershipService->assign(
@@ -603,7 +599,6 @@ class MembershipTargetServiceTest extends TestCase
 
         $reassignedMembership->refresh();
 
-        // Old cycle's 2000 purchase must not count.
         $this->assertSame(
             $silver->id,
             $reassignedMembership->membership_tier_id
@@ -712,5 +707,248 @@ class MembershipTargetServiceTest extends TestCase
         );
 
         $this->assertSame(1, $historyCount);
+    }
+
+    public function test_order_completed_before_reassignment_cannot_change_new_membership(): void
+    {
+        $silver = $this->createTier(
+            'Silver',
+            'silver',
+            2,
+            1
+        );
+
+        $this->createTier(
+            'Gold',
+            'gold',
+            6,
+            2,
+            1000,
+            null,
+            MembershipTier::CRITERIA_ANY,
+            MembershipTier::UPGRADE_AUTOMATIC
+        );
+
+        $membership = $this->assignMembership($silver);
+
+        $oldOrder = $this->createCompletedOrder(
+            2000,
+            now()->addMinute()
+        );
+
+        $this->travelTo(
+            $oldOrder->completed_at->copy()->addMinute()
+        );
+
+        $this->membershipService->cancel(
+            $this->customer,
+            $this->admin
+        );
+
+        $this->travel(1)->minute();
+
+        $newMembership = $this->membershipService->assign(
+            $this->customer,
+            $silver,
+            $this->admin
+        );
+
+        $newAssignedAt = $newMembership->assigned_at->toDateTimeString();
+
+        $result = $this->targetService->processCompletedOrder($oldOrder);
+
+        $newMembership->refresh();
+
+        $this->assertFalse($result['processed']);
+
+        $this->assertSame(
+            $silver->id,
+            $newMembership->membership_tier_id
+        );
+
+        $this->assertSame(
+            CustomerMembership::STATUS_ACTIVE,
+            $newMembership->status
+        );
+
+        $this->assertEquals(
+            $newAssignedAt,
+            $newMembership->assigned_at->toDateTimeString()
+        );
+
+        $this->assertDatabaseMissing('membership_histories', [
+            'customer_membership_id' => $newMembership->id,
+            'metadata->triggering_order_id' => $oldOrder->id,
+        ]);
+    }
+
+    public function test_upgrade_triggering_order_is_not_counted_again_in_next_target_cycle(): void
+    {
+        $silver = $this->createTier(
+            'Silver',
+            'silver',
+            2,
+            1
+        );
+
+        $gold = $this->createTier(
+            'Gold',
+            'gold',
+            6,
+            2,
+            1000,
+            null,
+            MembershipTier::CRITERIA_ANY,
+            MembershipTier::UPGRADE_AUTOMATIC
+        );
+
+        $platinum = $this->createTier(
+            'Platinum',
+            'platinum',
+            12,
+            3,
+            1500,
+            null,
+            MembershipTier::CRITERIA_ANY,
+            MembershipTier::UPGRADE_AUTOMATIC
+        );
+
+        $membership = $this->assignMembership($silver);
+
+        $this->moveAssignmentDateBack($membership);
+
+        $upgradeOrder = $this->createCompletedOrder(
+            1000,
+            now()->addMinute()
+        );
+
+        $this->travelTo($upgradeOrder->completed_at);
+
+        $firstResult = $this->targetService->processCompletedOrder(
+            $upgradeOrder
+        );
+
+        $membership->refresh();
+
+        $this->assertTrue($firstResult['processed']);
+
+        $this->assertSame(
+            $gold->id,
+            $membership->membership_tier_id
+        );
+
+        $nextOrder = $this->createCompletedOrder(
+            600,
+            now()->addMinute()
+        );
+
+        $this->travelTo($nextOrder->completed_at);
+
+        $secondResult = $this->targetService->processCompletedOrder(
+            $nextOrder
+        );
+
+        $membership->refresh();
+
+        $this->assertTrue($secondResult['processed']);
+
+        $this->assertSame(
+            $gold->id,
+            $membership->membership_tier_id
+        );
+
+        $this->assertSame(
+            $upgradeOrder->completed_at->toDateTimeString(),
+            $membership->assigned_at->toDateTimeString()
+        );
+
+        $this->assertDatabaseHas('membership_histories', [
+            'customer_membership_id' => $membership->id,
+            'metadata->triggering_order_id' => $upgradeOrder->id,
+            'change_type' => MembershipHistory::CHANGE_UPGRADED,
+        ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Membership Opt-in Tests
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_opted_out_customer_membership_is_not_automatically_upgraded_or_renewed(): void
+    {
+        $silver = $this->createTier(
+            'Silver',
+            'silver',
+            2,
+            1
+        );
+
+        $this->createTier(
+            'Gold',
+            'gold',
+            6,
+            2,
+            1000,
+            null,
+            MembershipTier::CRITERIA_ANY,
+            MembershipTier::UPGRADE_AUTOMATIC
+        );
+
+        $membership = $this->assignMembership($silver);
+
+        $originalAssignedAt = $membership->assigned_at->toDateTimeString();
+
+        $originalExpiresAt = $membership->expires_at->toDateTimeString();
+
+        // Customer disables Membership Opt-in.
+        $this->customer->customerProfile()->update([
+            'membership_opt_in' => false,
+        ]);
+
+        $order = $this->createCompletedOrder(
+            2000,
+            now()->addMinute()
+        );
+
+        $this->travelTo($order->completed_at);
+
+        $result = $this->targetService->processCompletedOrder($order);
+
+        $membership->refresh();
+
+        $this->assertFalse($result['processed']);
+
+        $this->assertStringContainsString(
+            'Membership Opt-in',
+            $result['reason']
+        );
+
+        // Existing membership must remain unchanged.
+        $this->assertSame(
+            $silver->id,
+            $membership->membership_tier_id
+        );
+
+        $this->assertSame(
+            CustomerMembership::STATUS_ACTIVE,
+            $membership->status
+        );
+
+        $this->assertEquals(
+            $originalAssignedAt,
+            $membership->assigned_at->toDateTimeString()
+        );
+
+        $this->assertEquals(
+            $originalExpiresAt,
+            $membership->expires_at->toDateTimeString()
+        );
+
+        // No automatic membership history should be created.
+        $this->assertDatabaseMissing('membership_histories', [
+            'customer_membership_id' => $membership->id,
+            'metadata->triggering_order_id' => $order->id,
+        ]);
     }
 }

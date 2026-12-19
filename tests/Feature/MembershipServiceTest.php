@@ -48,6 +48,8 @@ class MembershipServiceTest extends TestCase
             'customer_code' => 'CUS-TEST-' . $this->customer->id,
             'status' => true,
             'marketing_email_opt_in' => false,
+            'membership_opt_in' => true,
+            'membership_opted_in_at' => now(),
         ]);
 
         $this->admin = User::factory()->create();

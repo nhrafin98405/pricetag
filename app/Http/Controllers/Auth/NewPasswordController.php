@@ -3,16 +3,19 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\RegistrationThankYouMail;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class NewPasswordController extends Controller
 {
@@ -62,8 +65,16 @@ class NewPasswordController extends Controller
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => [
+                'required',
+                'confirmed',
+                Rules\Password::defaults(),
+            ],
         ]);
+
+        // Only an Admin-invited Customer with a successfully
+        // sent setup invitation is eligible for the welcome email.
+        $welcomeEmailUserId = null;
 
         $status = Password::reset(
             $request->only(
@@ -72,14 +83,15 @@ class NewPasswordController extends Controller
                 'password_confirmation',
                 'token'
             ),
-            function (User $user) use ($request) {
-
+            function (User $user) use (
+                $request,
+                &$welcomeEmailUserId
+            ) {
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
                 ])->save();
 
-                // Mark first-time Customer password setup as completed.
                 $profile = $user->customerProfile;
 
                 if (
@@ -94,15 +106,47 @@ class NewPasswordController extends Controller
                         'password_setup_status' => 'completed',
                         'password_setup_completed_at' => now(),
                     ])->save();
+
+                    // A sent invitation identifies an Admin-created
+                    // Customer completing their first password setup.
+                    if (
+                        $profile->password_setup_sent_at !== null
+                    ) {
+                        $welcomeEmailUserId = $user->id;
+                    }
                 }
 
                 event(new PasswordReset($user));
             }
         );
 
-        return $status == Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', __($status))
-            : back()->withInput($request->only('email'))
-            ->withErrors(['email' => __($status)]);
+        if ($status === Password::PASSWORD_RESET) {
+            // Queue the welcome email only after successful reset.
+            if ($welcomeEmailUserId !== null) {
+                try {
+                    $welcomeUser = User::find($welcomeEmailUserId);
+
+                    if ($welcomeUser) {
+                        Mail::to($welcomeUser->email)->queue(
+                            new RegistrationThankYouMail($welcomeUser)
+                        );
+                    }
+                } catch (Throwable $exception) {
+                    // Password setup must remain successful even if
+                    // the welcome email queue operation encounters an error.
+                    report($exception);
+                }
+            }
+
+            return redirect()
+                ->route('login')
+                ->with('status', __($status));
+        }
+
+        return back()
+            ->withInput($request->only('email'))
+            ->withErrors([
+                'email' => __($status),
+            ]);
     }
 }

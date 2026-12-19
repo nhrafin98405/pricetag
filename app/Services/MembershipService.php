@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CustomerMembership;
+use App\Models\CustomerProfile;
 use App\Models\MembershipHistory;
 use App\Models\MembershipTier;
 use App\Models\User;
@@ -231,6 +232,8 @@ class MembershipService
 
     /**
      * Suspend an active membership.
+     *
+     * Suspension is allowed even when Membership Opt-in is disabled.
      */
     public function suspend(
         User $customer,
@@ -323,6 +326,8 @@ class MembershipService
 
     /**
      * Cancel a membership.
+     *
+     * Cancellation is allowed even when Membership Opt-in is disabled.
      */
     public function cancel(
         User $customer,
@@ -378,7 +383,10 @@ class MembershipService
     }
 
     /**
-     * Ensure the account is a registered and active customer.
+     * Ensure the customer account is active and has enabled Membership Opt-in.
+     *
+     * The customer profile is locked to prevent concurrent changes
+     * to Membership Opt-in during membership operations.
      */
     private function ensureCustomerCanReceiveMembership(User $customer): void
     {
@@ -388,15 +396,25 @@ class MembershipService
             ]);
         }
 
-        $isActive = $customer->customerProfile()
-            ->where('status', true)
-            ->exists();
+        $customerProfile = CustomerProfile::query()
+            ->where('user_id', $customer->id)
+            ->lockForUpdate()
+            ->first();
 
-        if (!$isActive) {
+        if (!$customerProfile || !$customerProfile->status) {
             throw ValidationException::withMessages([
                 'customer' => 'Inactive customers cannot receive, change, renew or reactivate memberships.',
             ]);
         }
+
+        if (!$customerProfile->membership_opt_in) {
+            throw ValidationException::withMessages([
+                'customer' => 'Customer has not enabled Membership Opt-in. Ask the customer to enable it from Profile Settings before assigning, changing, renewing or reactivating membership.',
+            ]);
+        }
+
+        // Keep the locked profile available for history snapshots.
+        $customer->setRelation('customerProfile', $customerProfile);
     }
 
     /**

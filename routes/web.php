@@ -279,6 +279,11 @@ Route::middleware(['auth', 'customer.active'])->group(function () {
         'updateMarketingEmailPreferences',
     ])->name('profile.marketing-email-preferences.update');
 
+    Route::patch('/profile/membership-preferences', [
+        ProfileController::class,
+        'updateMembershipPreferences',
+    ])->name('profile.membership-preferences.update');
+
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\RegistrationThankYouMail;
 use App\Models\CustomerProfile;
 use App\Models\User;
 use App\Services\CustomerCodeGenerator;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -68,6 +70,7 @@ class RegisteredUserController extends Controller
             $user->assignRole('Customer');
 
             // Create profile with a temporary unique code.
+            // Membership Opt-in remains OFF by default.
             $profile = CustomerProfile::create([
                 'user_id' => $user->id,
                 'customer_code' => 'TMP-' . Str::uuid(),
@@ -83,8 +86,14 @@ class RegisteredUserController extends Controller
             return $user;
         });
 
-        // Dispatch registration event after successful transaction.
+        // Preserve the existing Laravel registration event.
         event(new Registered($user));
+
+        // Queue transactional welcome email.
+        // This intentionally does not depend on marketing email consent.
+        Mail::to($user->email)->queue(
+            new RegistrationThankYouMail($user)
+        );
 
         Auth::login($user);
 

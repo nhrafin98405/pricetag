@@ -128,6 +128,26 @@ class CustomerMembershipController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | Membership Opt-in Filter
+        |--------------------------------------------------------------------------
+        */
+
+        $membershipOptIn = $request->input('membership_opt_in');
+
+        if ($membershipOptIn === 'yes') {
+            $customersQuery->whereHas('customerProfile', function ($query) {
+                $query->withTrashed()
+                    ->where('membership_opt_in', true);
+            });
+        } elseif ($membershipOptIn === 'no') {
+            $customersQuery->whereHas('customerProfile', function ($query) {
+                $query->withTrashed()
+                    ->where('membership_opt_in', false);
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | Membership Tier Filter
         |--------------------------------------------------------------------------
         */

@@ -60,7 +60,6 @@ class ProcessEmailCampaignJob implements ShouldQueue
         }
 
         // Build the audience exactly once.
-        // started_at is set atomically by the service.
         $service->buildRecipients($campaign);
 
         $campaign = EmailCampaign::find($this->campaignId);
@@ -120,7 +119,7 @@ class ProcessEmailCampaignJob implements ShouldQueue
                             $lockedRecipient->id
                         )
                             ->onQueue('emails')
-                            ->beforeCommit();
+                            ->afterCommit();
                     }, 3);
                 }
             });
@@ -136,7 +135,6 @@ class ProcessEmailCampaignJob implements ShouldQueue
      * Handle final failure after all queue attempts.
      *
      * Only recipients that were never dispatched are marked failed.
-     * Already queued or sending recipient jobs can finish normally.
      */
     public function failed(Throwable $exception): void
     {
@@ -156,7 +154,6 @@ class ProcessEmailCampaignJob implements ShouldQueue
                 return null;
             }
 
-            // These recipients were not dispatched by the parent job.
             $lockedCampaign->recipients()
                 ->where(
                     'status',
@@ -170,8 +167,6 @@ class ProcessEmailCampaignJob implements ShouldQueue
                     'updated_at' => now(),
                 ]);
 
-            // Do not directly mark the campaign failed here.
-            // Remaining queued/sending jobs may still complete.
             return $lockedCampaign->fresh();
         }, 3);
 

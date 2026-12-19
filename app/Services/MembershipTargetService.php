@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CustomerMembership;
+use App\Models\CustomerProfile;
 use App\Models\MembershipHistory;
 use App\Models\MembershipTier;
 use App\Models\Order;
@@ -60,20 +61,36 @@ class MembershipTargetService
 
             /*
             |--------------------------------------------------------------------------
-            | Verify Active Customer Profile
+            | Lock and Verify Customer Profile
             |--------------------------------------------------------------------------
             */
 
-            $activeProfile = $customer->customerProfile()
-                ->where('status', true)
-                ->exists();
+            $customerProfile = CustomerProfile::query()
+                ->where('user_id', $customer->id)
+                ->lockForUpdate()
+                ->first();
 
-            if (!$activeProfile) {
+            if (!$customerProfile || !$customerProfile->status) {
                 return [
                     'processed' => false,
                     'reason' => 'Customer profile is inactive or unavailable.',
                 ];
             }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Membership Opt-in Eligibility
+            |--------------------------------------------------------------------------
+            */
+
+            if (!$customerProfile->membership_opt_in) {
+                return [
+                    'processed' => false,
+                    'reason' => 'Customer has not enabled Membership Opt-in. Automatic membership upgrade and renewal are disabled.',
+                ];
+            }
+
+            $customer->setRelation('customerProfile', $customerProfile);
 
             /*
             |--------------------------------------------------------------------------
@@ -102,6 +119,34 @@ class MembershipTargetService
                 return [
                     'processed' => false,
                     'reason' => 'Cancelled or suspended memberships cannot be processed.',
+                ];
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Validate Current Target Cycle
+            |--------------------------------------------------------------------------
+            */
+
+            if (!$membership->assigned_at) {
+                return [
+                    'processed' => false,
+                    'reason' => 'Membership assignment date is unavailable.',
+                ];
+            }
+
+            /*
+             * An order completed before or exactly at the current
+             * assignment timestamp must never affect this target cycle.
+             */
+            if (
+                $order->completed_at->lessThanOrEqualTo(
+                    $membership->assigned_at
+                )
+            ) {
+                return [
+                    'processed' => false,
+                    'reason' => 'Order was completed before or at the start of the current membership target cycle.',
                 ];
             }
 
@@ -150,19 +195,6 @@ class MembershipTargetService
                 return [
                     'processed' => false,
                     'reason' => 'Order has no qualifying net purchase amount.',
-                ];
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Target Cycle Start
-            |--------------------------------------------------------------------------
-            */
-
-            if (!$membership->assigned_at) {
-                return [
-                    'processed' => false,
-                    'reason' => 'Membership assignment date is unavailable.',
                 ];
             }
 
@@ -218,7 +250,7 @@ class MembershipTargetService
 
             if ($newTier) {
 
-                // Upgrade starts a new target cycle.
+                // Upgrade starts a completely new target cycle.
                 $membership->membership_tier_id = $newTier->id;
 
                 $membership->assignment_source =
@@ -374,7 +406,7 @@ class MembershipTargetService
             ->where('user_id', $customer->id)
             ->where('status', 'completed')
             ->whereNotNull('completed_at')
-            ->where('completed_at', '>=', $membership->assigned_at)
+            ->where('completed_at', '>', $membership->assigned_at)
             ->where(function ($query) use (
                 $completedAt,
                 $currentOrderId

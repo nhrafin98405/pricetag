@@ -67,18 +67,24 @@ class EmailCampaignController extends Controller
         ));
     }
 
+
     /**
      * Show campaign creation form.
      */
     public function create(): View
     {
+        $emailCampaign = new EmailCampaign();
+
         $tiers = MembershipTier::query()
             ->where('status', true)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
 
-        return view('admin.email-campaigns.create', compact('tiers'));
+        return view('admin.email-campaigns.create', compact(
+            'emailCampaign',
+            'tiers'
+        ));
     }
 
     /**

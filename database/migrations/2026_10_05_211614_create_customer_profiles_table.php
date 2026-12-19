@@ -34,10 +34,19 @@ return new class extends Migration
 
             $table->string('avatar')->nullable();
 
+            // Marketing Email Consent
             $table->boolean('marketing_email_opt_in')
                 ->default(false)
                 ->index();
 
+            // Membership Consent
+            $table->boolean('membership_opt_in')
+                ->default(false)
+                ->index();
+
+            $table->timestamp('membership_opted_in_at')->nullable();
+
+            // Marketing SMS Consent
             $table->boolean('marketing_sms_opt_in')
                 ->default(false)
                 ->index();

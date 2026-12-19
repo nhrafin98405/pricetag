@@ -24,7 +24,6 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                 <i class="bx bx-home-alt"></i>
                             </a>
                         </li>
-
                         <li class="breadcrumb-item active">
                             Customer Memberships
                         </li>
@@ -38,10 +37,7 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="bx bx-check-circle me-1"></i>
             {{ session('success') }}
-
-            <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
         @endif
 
@@ -49,17 +45,13 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <i class="bx bx-error-circle me-1"></i>
             {{ session('error') }}
-
-            <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
         @endif
 
         {{-- Page Header --}}
         <div class="mb-4">
             <h4 class="mb-1">Customer Memberships</h4>
-
             <p class="mb-0 text-secondary">
                 Assign, manage, renew and monitor customer membership plans.
             </p>
@@ -68,18 +60,14 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
         {{-- Summary Cards --}}
         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-5">
 
-            {{-- Total Customers --}}
             <div class="col">
                 <div class="card radius-10">
                     <div class="card-body">
                         <div class="d-flex align-items-center">
                             <div>
-                                <p class="mb-1 text-secondary">Total Customers</p>
-                                <h4 class="my-1">
-                                    {{ number_format($totalCustomers) }}
-                                </h4>
+                                <p class="mb-1 text-secondary">Total</p>
+                                <h4 class="my-1">{{ number_format($totalCustomers) }}</h4>
                             </div>
-
                             <div class="widgets-icons bg-light-primary text-primary ms-auto">
                                 <i class="bx bx-group"></i>
                             </div>
@@ -88,18 +76,14 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                 </div>
             </div>
 
-            {{-- Active Customers --}}
             <div class="col">
                 <div class="card radius-10">
                     <div class="card-body">
                         <div class="d-flex align-items-center">
                             <div>
-                                <p class="mb-1 text-secondary">Active Customers</p>
-                                <h4 class="my-1">
-                                    {{ number_format($activeCustomers) }}
-                                </h4>
+                                <p class="mb-1 text-secondary">Active</p>
+                                <h4 class="my-1">{{ number_format($activeCustomers) }}</h4>
                             </div>
-
                             <div class="widgets-icons bg-light-success text-success ms-auto">
                                 <i class="bx bx-user-check"></i>
                             </div>
@@ -108,18 +92,14 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                 </div>
             </div>
 
-            {{-- Inactive Customers --}}
             <div class="col">
                 <div class="card radius-10">
                     <div class="card-body">
                         <div class="d-flex align-items-center">
                             <div>
-                                <p class="mb-1 text-secondary">Inactive Customers</p>
-                                <h4 class="my-1">
-                                    {{ number_format($inactiveCustomers) }}
-                                </h4>
+                                <p class="mb-1 text-secondary">Inactive</p>
+                                <h4 class="my-1">{{ number_format($inactiveCustomers) }}</h4>
                             </div>
-
                             <div class="widgets-icons bg-light-danger text-danger ms-auto">
                                 <i class="bx bx-user-x"></i>
                             </div>
@@ -128,18 +108,14 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                 </div>
             </div>
 
-            {{-- Assigned --}}
             <div class="col">
                 <div class="card radius-10">
                     <div class="card-body">
                         <div class="d-flex align-items-center">
                             <div>
                                 <p class="mb-1 text-secondary">Assigned</p>
-                                <h4 class="my-1">
-                                    {{ number_format($assignedCustomers) }}
-                                </h4>
+                                <h4 class="my-1">{{ number_format($assignedCustomers) }}</h4>
                             </div>
-
                             <div class="widgets-icons bg-light-info text-info ms-auto">
                                 <i class="bx bx-award"></i>
                             </div>
@@ -148,18 +124,14 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                 </div>
             </div>
 
-            {{-- Unassigned --}}
             <div class="col">
                 <div class="card radius-10">
                     <div class="card-body">
                         <div class="d-flex align-items-center">
                             <div>
                                 <p class="mb-1 text-secondary">Unassigned</p>
-                                <h4 class="my-1">
-                                    {{ number_format($unassignedCustomers) }}
-                                </h4>
+                                <h4 class="my-1">{{ number_format($unassignedCustomers) }}</h4>
                             </div>
-
                             <div class="widgets-icons bg-light-warning text-warning ms-auto">
                                 <i class="bx bx-user-plus"></i>
                             </div>
@@ -175,13 +147,11 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
 
             <div class="card-header bg-transparent">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-
                     <h5 class="mb-0">Customer Membership List</h5>
 
                     <span class="text-secondary">
                         {{ $customers->total() }} customer(s) found
                     </span>
-
                 </div>
             </div>
 
@@ -190,32 +160,26 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                 {{-- Search and Filters --}}
                 <form action="{{ route('admin.customer-memberships.index') }}"
                     method="GET"
-                    class="row g-3 mb-4">
+                    class="row g-3 mb-4 align-items-end">
 
-                    <div class="col-lg-4">
+                    <div class="col-lg-3">
                         <label class="form-label">Search Customers</label>
-
                         <input
                             type="text"
                             name="search"
                             class="form-control"
                             value="{{ request('search') }}"
-                            placeholder="Name, email, customer code or phone">
+                            placeholder="Name, email, code or phone">
                     </div>
 
                     <div class="col-lg-2">
                         <label class="form-label">Account Status</label>
-
                         <select name="customer_status" class="form-select">
                             <option value="">All Accounts</option>
-
-                            <option value="active"
-                                @selected(request('customer_status')==='active' )>
+                            <option value="active" @selected(request('customer_status')==='active' )>
                                 Active
                             </option>
-
-                            <option value="inactive"
-                                @selected(request('customer_status')==='inactive' )>
+                            <option value="inactive" @selected(request('customer_status')==='inactive' )>
                                 Inactive
                             </option>
                         </select>
@@ -223,32 +187,21 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
 
                     <div class="col-lg-2">
                         <label class="form-label">Membership Status</label>
-
                         <select name="membership_status" class="form-select">
                             <option value="">All Memberships</option>
-
-                            <option value="unassigned"
-                                @selected(request('membership_status')==='unassigned' )>
+                            <option value="unassigned" @selected(request('membership_status')==='unassigned' )>
                                 Unassigned
                             </option>
-
-                            <option value="active"
-                                @selected(request('membership_status')==='active' )>
+                            <option value="active" @selected(request('membership_status')==='active' )>
                                 Active
                             </option>
-
-                            <option value="expired"
-                                @selected(request('membership_status')==='expired' )>
+                            <option value="expired" @selected(request('membership_status')==='expired' )>
                                 Expired
                             </option>
-
-                            <option value="suspended"
-                                @selected(request('membership_status')==='suspended' )>
+                            <option value="suspended" @selected(request('membership_status')==='suspended' )>
                                 Suspended
                             </option>
-
-                            <option value="cancelled"
-                                @selected(request('membership_status')==='cancelled' )>
+                            <option value="cancelled" @selected(request('membership_status')==='cancelled' )>
                                 Cancelled
                             </option>
                         </select>
@@ -256,23 +209,34 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
 
                     <div class="col-lg-2">
                         <label class="form-label">Membership Tier</label>
-
                         <select name="tier_id" class="form-select">
                             <option value="">All Tiers</option>
-
                             @foreach($tiers as $tier)
                             <option value="{{ $tier->id }}"
                                 @selected((string) request('tier_id')===(string) $tier->id)>
                                 {{ $tier->name }}
                             </option>
                             @endforeach
-
                         </select>
                     </div>
 
-                    <div class="col-lg-2 d-flex align-items-end gap-2">
+                    <div class="col-lg-2">
+                        <label class="form-label">Membership Opt-in</label>
+                        <select name="membership_opt_in" class="form-select">
+                            <option value="">All Customers</option>
+                            <option value="yes" @selected(request('membership_opt_in')==='yes' )>
+                                Opted In
+                            </option>
+                            <option value="no" @selected(request('membership_opt_in')==='no' )>
+                                Opted Out
+                            </option>
+                        </select>
+                    </div>
 
-                        <button type="submit" class="btn btn-primary flex-grow-1">
+                    {{-- Search and Reset Buttons --}}
+                    <div class="col-12 d-flex justify-content-end gap-2">
+
+                        <button type="submit" class="btn btn-primary">
                             <i class="bx bx-search me-1"></i>
                             Search
                         </button>
@@ -280,7 +244,8 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                         <a href="{{ route('admin.customer-memberships.index') }}"
                             class="btn btn-light border"
                             title="Reset Filters">
-                            <i class="bx bx-reset"></i>
+                            <i class="bx bx-reset me-1"></i>
+                            Reset
                         </a>
 
                     </div>
@@ -317,6 +282,8 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                             && $profile->status
                             && !$profile->trashed();
 
+                            $isMembershipOptedIn = (bool) ($profile?->membership_opt_in ?? false);
+
                             $membershipStatus = 'unassigned';
 
                             if ($membership) {
@@ -344,11 +311,13 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                             || $membershipStatus === \App\Models\CustomerMembership::STATUS_CANCELLED
                             )
                             && $isCustomerActive
+                            && $isMembershipOptedIn
                             && $canCreateMembership;
 
                             $canChange = $membership
                             && $membershipStatus === \App\Models\CustomerMembership::STATUS_ACTIVE
                             && $isCustomerActive
+                            && $isMembershipOptedIn
                             && $canEditMembership;
 
                             $canRenew = $membership
@@ -357,6 +326,7 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                             \App\Models\CustomerMembership::STATUS_EXPIRED,
                             ], true)
                             && $isCustomerActive
+                            && $isMembershipOptedIn
                             && $canEditMembership;
 
                             $canSuspend = $membership
@@ -366,6 +336,7 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                             $canReactivate = $membership
                             && $membershipStatus === \App\Models\CustomerMembership::STATUS_SUSPENDED
                             && $isCustomerActive
+                            && $isMembershipOptedIn
                             && $canEditMembership;
 
                             $canCancel = $membership
@@ -394,7 +365,6 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                             style="width: 45px; height: 45px;">
 
                                             @if($profile?->gender === 'male')
-
                                             <img
                                                 src="{{ asset('images/avatars/male.png') }}"
                                                 alt="Male Customer Avatar"
@@ -404,7 +374,6 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                                 style="object-fit: cover;">
 
                                             @elseif($profile?->gender === 'female')
-
                                             <img
                                                 src="{{ asset('images/avatars/female.png') }}"
                                                 alt="Female Customer Avatar"
@@ -414,12 +383,10 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                                 style="object-fit: cover;">
 
                                             @else
-
                                             <div class="widgets-icons bg-light-primary text-primary m-0"
                                                 style="width: 45px; height: 45px; min-width: 45px;">
                                                 <i class="bx bx-user"></i>
                                             </div>
-
                                             @endif
 
                                         </div>
@@ -444,7 +411,7 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                     </span>
                                 </td>
 
-                                {{-- Account Status --}}
+                                {{-- Account Status and Membership Opt-in --}}
                                 <td>
                                     @if($isCustomerActive)
                                     <span class="badge bg-light-success text-success">
@@ -455,28 +422,30 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                         Inactive
                                     </span>
                                     @endif
+
+                                    <div class="mt-1">
+                                        @if($isMembershipOptedIn)
+                                        <span class="badge bg-light-success text-success">
+                                            Opted In
+                                        </span>
+                                        @else
+                                        <span class="badge bg-light-warning text-warning">
+                                            Opted Out
+                                        </span>
+                                        @endif
+                                    </div>
                                 </td>
 
                                 {{-- Membership Tier --}}
                                 <td>
                                     @if($membership?->membershipTier)
-
                                     <span class="fw-semibold">
                                         {{ $membership->membershipTier->name }}
                                     </span>
-
                                     @elseif($membership)
-
-                                    <span class="text-secondary">
-                                        Tier unavailable
-                                    </span>
-
+                                    <span class="text-secondary">Tier unavailable</span>
                                     @else
-
-                                    <span class="text-secondary">
-                                        Not Assigned
-                                    </span>
-
+                                    <span class="text-secondary">Not Assigned</span>
                                     @endif
                                 </td>
 
@@ -490,7 +459,6 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                 {{-- Expiry --}}
                                 <td>
                                     @if($membership?->expires_at)
-
                                     <span>
                                         {{ $membership->expires_at->format('d M Y, h:i A') }}
                                     </span>
@@ -502,37 +470,26 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                     @endif
 
                                     @elseif($membership)
-
-                                    <span class="text-success">
-                                        Unlimited
-                                    </span>
-
+                                    <span class="text-success">Unlimited</span>
                                     @else
-
-                                    <span class="text-secondary">
-                                        N/A
-                                    </span>
-
+                                    <span class="text-secondary">N/A</span>
                                     @endif
                                 </td>
 
                                 {{-- Actions --}}
                                 <td class="text-center">
 
-                                    <div class="d-flex justify-content-center align-items-center gap-1 flex-wrap">
+                                    <div class="d-flex justify-content-center align-items-center gap-1 flex-nowrap">
 
                                         @can('memberships.view')
-
                                         <a href="{{ route('admin.customer-memberships.history', $customer) }}"
                                             class="btn btn-sm btn-light"
                                             title="Membership History">
                                             <i class="bx bx-history"></i>
                                         </a>
-
                                         @endcan
 
                                         @if($hasMembershipActions)
-
                                         <button type="button"
                                             class="btn btn-sm btn-outline-primary"
                                             data-bs-toggle="modal"
@@ -540,7 +497,6 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                             title="Manage Membership">
                                             <i class="bx bx-cog"></i>
                                         </button>
-
                                         @endif
 
                                     </div>
@@ -553,17 +509,11 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
 
                             <tr>
                                 <td colspan="8" class="text-center py-5">
-
                                     <i class="bx bx-award fs-1 text-secondary"></i>
-
-                                    <h6 class="mt-2">
-                                        No Customers Found
-                                    </h6>
-
+                                    <h6 class="mt-2">No Customers Found</h6>
                                     <p class="text-secondary mb-0">
                                         No customers match your current search or filters.
                                     </p>
-
                                 </td>
                             </tr>
 
@@ -606,6 +556,8 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
         && $profile->status
         && !$profile->trashed();
 
+        $isMembershipOptedIn = (bool) ($profile?->membership_opt_in ?? false);
+
         $membershipStatus = $membership?->status ?? 'unassigned';
 
         if (
@@ -622,11 +574,13 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
         || $membershipStatus === \App\Models\CustomerMembership::STATUS_CANCELLED
         )
         && $isCustomerActive
+        && $isMembershipOptedIn
         && $canCreateMembership;
 
         $canChange = $membership
         && $membershipStatus === \App\Models\CustomerMembership::STATUS_ACTIVE
         && $isCustomerActive
+        && $isMembershipOptedIn
         && $canEditMembership;
 
         $canRenew = $membership
@@ -635,6 +589,7 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
         \App\Models\CustomerMembership::STATUS_EXPIRED,
         ], true)
         && $isCustomerActive
+        && $isMembershipOptedIn
         && $canEditMembership;
 
         $canSuspend = $membership
@@ -644,6 +599,7 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
         $canReactivate = $membership
         && $membershipStatus === \App\Models\CustomerMembership::STATUS_SUSPENDED
         && $isCustomerActive
+        && $isMembershipOptedIn
         && $canEditMembership;
 
         $canCancel = $membership
@@ -667,12 +623,10 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
             aria-hidden="true">
 
             <div class="modal-dialog modal-dialog-centered modal-lg">
-
                 <div class="modal-content">
 
                     {{-- Modal Header --}}
                     <div class="modal-header">
-
                         <div>
                             <h5 class="modal-title"
                                 id="membershipActionModalLabel{{ $customer->id }}">
@@ -689,54 +643,51 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                             class="btn-close"
                             data-bs-dismiss="modal"
                             aria-label="Close"></button>
-
                     </div>
 
                     {{-- Modal Body --}}
                     <div class="modal-body">
 
                         @if(!$isCustomerActive)
-
                         <div class="alert alert-warning">
                             <i class="bx bx-info-circle me-1"></i>
-
                             This customer account is inactive.
                             Assign, change tier, renew and reactivate
                             actions are unavailable.
                         </div>
+                        @endif
 
+                        @if(!$isMembershipOptedIn)
+                        <div class="alert alert-warning">
+                            <i class="bx bx-info-circle me-1"></i>
+
+                            <strong>Membership Opt-in Disabled.</strong>
+
+                            This customer has not enabled Membership Opt-in.
+                            New assignments, tier changes, renewals and reactivations
+                            are unavailable until the customer opts in again.
+
+                            Existing membership will not be cancelled automatically.
+                            Suspend and Cancel actions remain available.
+                        </div>
                         @endif
 
                         {{-- Assign Membership --}}
                         @if($canAssign)
-
                         <div class="border rounded p-3 mb-3">
-
-                            <h6 class="mb-3">
-                                Assign Membership
-                            </h6>
+                            <h6 class="mb-3">Assign Membership</h6>
 
                             <form method="POST"
                                 action="{{ route('admin.customer-memberships.assign', $customer) }}">
-
                                 @csrf
 
                                 <div class="mb-3">
+                                    <label class="form-label">Membership Tier</label>
 
-                                    <label class="form-label">
-                                        Membership Tier
-                                    </label>
-
-                                    <select name="tier_id"
-                                        class="form-select"
-                                        required>
-
-                                        <option value="">
-                                            Select Membership Tier
-                                        </option>
+                                    <select name="tier_id" class="form-select" required>
+                                        <option value="">Select Membership Tier</option>
 
                                         @foreach($tiers as $tier)
-
                                         <option value="{{ $tier->id }}">
                                             {{ $tier->name }}
 
@@ -747,46 +698,31 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                             (Unlimited)
                                             @endif
                                         </option>
-
                                         @endforeach
-
                                     </select>
-
                                 </div>
 
                                 <div class="mb-3">
-
-                                    <label class="form-label">
-                                        Notes (Optional)
-                                    </label>
-
+                                    <label class="form-label">Notes (Optional)</label>
                                     <textarea name="notes"
                                         class="form-control"
                                         rows="2"
                                         maxlength="1000"
                                         placeholder="Enter reason or notes..."></textarea>
-
                                 </div>
 
                                 <button type="submit" class="btn btn-primary">
                                     <i class="bx bx-save me-1"></i>
                                     Assign Membership
                                 </button>
-
                             </form>
-
                         </div>
-
                         @endif
 
                         {{-- Change Membership Tier --}}
                         @if($canChange)
-
                         <div class="border rounded p-3 mb-3">
-
-                            <h6 class="mb-3">
-                                Change Membership Tier
-                            </h6>
+                            <h6 class="mb-3">Change Membership Tier</h6>
 
                             @php
                             $availableChangeTiers = $tiers->filter(
@@ -796,27 +732,16 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
 
                             <form method="POST"
                                 action="{{ route('admin.customer-memberships.change-tier', $customer) }}">
-
                                 @csrf
 
                                 @if($availableChangeTiers->isNotEmpty())
-
                                 <div class="mb-3">
+                                    <label class="form-label">Membership Tier</label>
 
-                                    <label class="form-label">
-                                        Membership Tier
-                                    </label>
-
-                                    <select name="tier_id"
-                                        class="form-select"
-                                        required>
-
-                                        <option value="">
-                                            Select New Membership Tier
-                                        </option>
+                                    <select name="tier_id" class="form-select" required>
+                                        <option value="">Select New Membership Tier</option>
 
                                         @foreach($availableChangeTiers as $tier)
-
                                         <option value="{{ $tier->id }}">
                                             {{ $tier->name }}
 
@@ -827,51 +752,35 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
                                             (Unlimited)
                                             @endif
                                         </option>
-
                                         @endforeach
-
                                     </select>
-
                                 </div>
 
                                 <div class="mb-3">
-
-                                    <label class="form-label">
-                                        Notes (Optional)
-                                    </label>
-
+                                    <label class="form-label">Notes (Optional)</label>
                                     <textarea name="notes"
                                         class="form-control"
                                         rows="2"
                                         maxlength="1000"></textarea>
-
                                 </div>
 
                                 <button type="submit" class="btn btn-primary">
                                     <i class="bx bx-save me-1"></i>
                                     Update Tier
                                 </button>
-
                                 @else
-
                                 <div class="alert alert-info mb-0">
                                     <i class="bx bx-info-circle me-1"></i>
                                     No other active membership tier is available.
                                 </div>
-
                                 @endif
-
                             </form>
-
                         </div>
-
                         @endif
 
                         {{-- Renew Membership --}}
                         @if($canRenew)
-
                         <div class="border rounded p-3 mb-3">
-
                             <h6>Renew Membership</h6>
 
                             <p class="small text-secondary">
@@ -880,176 +789,122 @@ $canEditMembership = auth()->user()?->can('memberships.edit') ?? false;
 
                             <form method="POST"
                                 action="{{ route('admin.customer-memberships.renew', $customer) }}">
-
                                 @csrf
 
                                 <div class="mb-3">
-
-                                    <label class="form-label">
-                                        Notes (Optional)
-                                    </label>
-
+                                    <label class="form-label">Notes (Optional)</label>
                                     <textarea name="notes"
                                         class="form-control"
                                         rows="2"
                                         maxlength="1000"></textarea>
-
                                 </div>
 
                                 <button type="submit"
                                     class="btn btn-outline-success"
                                     onclick="return confirm('Are you sure you want to renew this membership?');">
-
                                     <i class="bx bx-refresh me-1"></i>
                                     Renew Membership
-
                                 </button>
-
                             </form>
-
                         </div>
-
                         @endif
 
                         {{-- Suspend Membership --}}
                         @if($canSuspend)
-
                         <div class="border rounded p-3 mb-3">
-
                             <h6>Suspend Membership</h6>
 
                             <form method="POST"
                                 action="{{ route('admin.customer-memberships.suspend', $customer) }}">
-
                                 @csrf
 
                                 <div class="mb-3">
-
-                                    <label class="form-label">
-                                        Reason / Notes
-                                    </label>
-
+                                    <label class="form-label">Reason / Notes</label>
                                     <textarea name="notes"
                                         class="form-control"
                                         rows="2"
                                         maxlength="1000"></textarea>
-
                                 </div>
 
                                 <button type="submit"
                                     class="btn btn-outline-warning"
                                     onclick="return confirm('Are you sure you want to suspend this membership?');">
-
                                     <i class="bx bx-pause me-1"></i>
                                     Suspend Membership
-
                                 </button>
-
                             </form>
-
                         </div>
-
                         @endif
 
                         {{-- Reactivate Membership --}}
                         @if($canReactivate)
-
                         <div class="border rounded p-3 mb-3">
-
                             <h6>Reactivate Membership</h6>
 
                             <form method="POST"
                                 action="{{ route('admin.customer-memberships.reactivate', $customer) }}">
-
                                 @csrf
 
                                 <div class="mb-3">
-
-                                    <label class="form-label">
-                                        Notes (Optional)
-                                    </label>
-
+                                    <label class="form-label">Notes (Optional)</label>
                                     <textarea name="notes"
                                         class="form-control"
                                         rows="2"
                                         maxlength="1000"></textarea>
-
                                 </div>
 
                                 <button type="submit"
                                     class="btn btn-outline-success"
                                     onclick="return confirm('Are you sure you want to reactivate this membership?');">
-
                                     <i class="bx bx-play me-1"></i>
                                     Reactivate Membership
-
                                 </button>
-
                             </form>
-
                         </div>
-
                         @endif
 
                         {{-- Cancel Membership --}}
                         @if($canCancel)
-
                         <div class="border border-danger rounded p-3">
-
-                            <h6 class="text-danger">
-                                Cancel Membership
-                            </h6>
+                            <h6 class="text-danger">Cancel Membership</h6>
 
                             <form method="POST"
                                 action="{{ route('admin.customer-memberships.cancel', $customer) }}">
-
                                 @csrf
 
                                 <div class="mb-3">
-
                                     <label class="form-label">
                                         Cancellation Reason / Notes
                                     </label>
-
                                     <textarea name="notes"
                                         class="form-control"
                                         rows="2"
                                         maxlength="1000"></textarea>
-
                                 </div>
 
                                 <button type="submit"
                                     class="btn btn-outline-danger"
                                     onclick="return confirm('This action will permanently cancel this membership. Continue?');">
-
                                     <i class="bx bx-x-circle me-1"></i>
                                     Cancel Membership
-
                                 </button>
-
                             </form>
-
                         </div>
-
                         @endif
 
                     </div>
 
                     {{-- Modal Footer --}}
                     <div class="modal-footer">
-
                         <button type="button"
                             class="btn btn-light border"
                             data-bs-dismiss="modal">
                             Close
                         </button>
-
                     </div>
 
                 </div>
-
             </div>
-
         </div>
 
         @endif

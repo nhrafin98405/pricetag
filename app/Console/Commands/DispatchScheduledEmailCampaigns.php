@@ -41,7 +41,6 @@ class DispatchScheduledEmailCampaigns extends Command
                         ->lockForUpdate()
                         ->first();
 
-                    // Another scheduler process may already have dispatched it.
                     if (! $campaign) {
                         return 'skipped';
                     }
@@ -54,20 +53,15 @@ class DispatchScheduledEmailCampaigns extends Command
                         return 'skipped';
                     }
 
-                    // Change status before dispatching the job.
-                    // The row lock prevents another scheduler from
-                    // dispatching the same campaign simultaneously.
                     $campaign->update([
                         'status' => EmailCampaign::STATUS_QUEUED,
                         'started_at' => null,
                         'completed_at' => null,
                     ]);
 
-                    // Dispatch inside the transaction so queue insertion
-                    // and campaign status update commit or roll back together.
                     ProcessEmailCampaignJob::dispatch($campaign->id)
                         ->onQueue('emails')
-                        ->beforeCommit();
+                        ->afterCommit();
 
                     return 'dispatched';
                 }, 3);

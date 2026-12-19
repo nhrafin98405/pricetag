@@ -99,6 +99,63 @@ class ProfileController extends Controller
     }
 
     /**
+     * Update customer membership consent.
+     *
+     * Disabling membership opt-in does not cancel
+     * or modify an existing membership.
+     */
+    public function updateMembershipPreferences(
+        Request $request
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'membership_opt_in' => [
+                'required',
+                'boolean',
+            ],
+        ]);
+
+        $user = $request->user();
+
+        abort_unless($user->hasRole('Customer'), 403);
+
+        $optIn = (bool) $validated['membership_opt_in'];
+
+        DB::transaction(function () use ($user, $optIn) {
+            $customerProfile = CustomerProfile::query()
+                ->where('user_id', $user->id)
+                ->lockForUpdate()
+                ->first();
+
+            abort_unless(
+                $customerProfile && $customerProfile->status,
+                404
+            );
+
+            $currentlyOptedIn = (bool) $customerProfile->membership_opt_in;
+
+            if ($optIn) {
+                $customerProfile->update([
+                    'membership_opt_in' => true,
+
+                    'membership_opted_in_at' =>
+                    $currentlyOptedIn
+                        ? $customerProfile->membership_opted_in_at
+                        : now(),
+                ]);
+
+                return;
+            }
+
+            $customerProfile->update([
+                'membership_opt_in' => false,
+            ]);
+        }, 3);
+
+        return Redirect::route('profile.edit')
+            ->with('status', 'membership-preferences-updated');
+    }
+
+    /**
      * Customer initiated account deactivation.
      */
     public function destroy(Request $request): RedirectResponse
