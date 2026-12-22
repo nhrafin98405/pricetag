@@ -10,50 +10,63 @@ class PaymentProviderSeeder extends Seeder
     public function run(): void
     {
         $providers = [
+            /*
+            |--------------------------------------------------------------------------
+            | Future API Gateway Providers
+            |--------------------------------------------------------------------------
+            */
+
             [
-                'name' => 'bKash',
+                'name' => 'bKash API',
                 'slug' => 'bkash',
                 'code' => 'bkash',
                 'type' => 'gateway',
                 'driver' => 'bkash',
-                'description' => 'bKash payment gateway integration.',
+                'description' => 'Official bKash API payment gateway.',
                 'is_test_mode' => true,
-                'status' => true,
+                'status' => false,
                 'sort_order' => 10,
                 'credentials' => [],
-                'settings' => [
-                    'currency' => 'BDT',
-                ],
+                'settings' => ['currency' => 'BDT'],
             ],
             [
-                'name' => 'Nagad',
+                'name' => 'Nagad API',
                 'slug' => 'nagad',
                 'code' => 'nagad',
                 'type' => 'gateway',
                 'driver' => 'nagad',
-                'description' => 'Nagad payment gateway integration.',
+                'description' => 'Official Nagad API payment gateway.',
                 'is_test_mode' => true,
-                'status' => true,
+                'status' => false,
                 'sort_order' => 20,
                 'credentials' => [],
-                'settings' => [
-                    'currency' => 'BDT',
-                ],
+                'settings' => ['currency' => 'BDT'],
             ],
             [
-                'name' => 'Rocket',
+                'name' => 'Rocket API',
                 'slug' => 'rocket',
                 'code' => 'rocket',
                 'type' => 'gateway',
                 'driver' => 'rocket',
-                'description' => 'Rocket payment integration.',
+                'description' => 'Official Rocket API payment gateway.',
                 'is_test_mode' => true,
-                'status' => true,
+                'status' => false,
                 'sort_order' => 30,
                 'credentials' => [],
-                'settings' => [
-                    'currency' => 'BDT',
-                ],
+                'settings' => ['currency' => 'BDT'],
+            ],
+            [
+                'name' => 'Upay API',
+                'slug' => 'upay',
+                'code' => 'upay',
+                'type' => 'gateway',
+                'driver' => 'upay',
+                'description' => 'Official Upay API payment gateway.',
+                'is_test_mode' => true,
+                'status' => false,
+                'sort_order' => 35,
+                'credentials' => [],
+                'settings' => ['currency' => 'BDT'],
             ],
             [
                 'name' => 'SSLCommerz',
@@ -63,12 +76,10 @@ class PaymentProviderSeeder extends Seeder
                 'driver' => 'sslcommerz',
                 'description' => 'SSLCommerz multi-channel payment gateway.',
                 'is_test_mode' => true,
-                'status' => true,
+                'status' => false,
                 'sort_order' => 40,
                 'credentials' => [],
-                'settings' => [
-                    'currency' => 'BDT',
-                ],
+                'settings' => ['currency' => 'BDT'],
             ],
             [
                 'name' => 'ShurjoPay',
@@ -78,12 +89,10 @@ class PaymentProviderSeeder extends Seeder
                 'driver' => 'shurjopay',
                 'description' => 'ShurjoPay payment gateway.',
                 'is_test_mode' => true,
-                'status' => true,
+                'status' => false,
                 'sort_order' => 50,
                 'credentials' => [],
-                'settings' => [
-                    'currency' => 'BDT',
-                ],
+                'settings' => ['currency' => 'BDT'],
             ],
             [
                 'name' => 'aamarPay',
@@ -93,12 +102,10 @@ class PaymentProviderSeeder extends Seeder
                 'driver' => 'aamarpay',
                 'description' => 'aamarPay payment gateway.',
                 'is_test_mode' => true,
-                'status' => true,
+                'status' => false,
                 'sort_order' => 60,
                 'credentials' => [],
-                'settings' => [
-                    'currency' => 'BDT',
-                ],
+                'settings' => ['currency' => 'BDT'],
             ],
             [
                 'name' => 'PortWallet',
@@ -108,12 +115,10 @@ class PaymentProviderSeeder extends Seeder
                 'driver' => 'portwallet',
                 'description' => 'PortWallet payment gateway.',
                 'is_test_mode' => true,
-                'status' => true,
+                'status' => false,
                 'sort_order' => 70,
                 'credentials' => [],
-                'settings' => [
-                    'currency' => 'BDT',
-                ],
+                'settings' => ['currency' => 'BDT'],
             ],
             [
                 'name' => 'Stripe',
@@ -123,13 +128,106 @@ class PaymentProviderSeeder extends Seeder
                 'driver' => 'stripe',
                 'description' => 'Stripe international card payment gateway.',
                 'is_test_mode' => true,
-                'status' => true,
+                'status' => false,
                 'sort_order' => 80,
+                'credentials' => [],
+                'settings' => ['currency' => 'BDT'],
+            ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Manual Mobile Banking Providers
+            |--------------------------------------------------------------------------
+            |
+            | These providers use the shared manual_mfs driver.
+            | Merchant account details will be configured separately
+            | from the Admin Payment Provider settings.
+            |
+            */
+
+            [
+                'name' => 'bKash (Manual)',
+                'slug' => 'bkash-manual',
+                'code' => 'bkash_manual',
+                'type' => 'offline',
+                'driver' => 'manual_mfs',
+                'description' => 'Manual bKash payment with transaction ID verification.',
+                'is_test_mode' => false,
+                'status' => false,
+                'sort_order' => 90,
                 'credentials' => [],
                 'settings' => [
                     'currency' => 'BDT',
+                    'account_type' => 'merchant',
+                    'account_name' => '',
+                    'account_number' => '',
+                    'instructions' => 'Send the exact order amount and submit your transaction ID.',
                 ],
             ],
+            [
+                'name' => 'Nagad (Manual)',
+                'slug' => 'nagad-manual',
+                'code' => 'nagad_manual',
+                'type' => 'offline',
+                'driver' => 'manual_mfs',
+                'description' => 'Manual Nagad payment with transaction ID verification.',
+                'is_test_mode' => false,
+                'status' => false,
+                'sort_order' => 100,
+                'credentials' => [],
+                'settings' => [
+                    'currency' => 'BDT',
+                    'account_type' => 'merchant',
+                    'account_name' => '',
+                    'account_number' => '',
+                    'instructions' => 'Send the exact order amount and submit your transaction ID.',
+                ],
+            ],
+            [
+                'name' => 'Rocket (Manual)',
+                'slug' => 'rocket-manual',
+                'code' => 'rocket_manual',
+                'type' => 'offline',
+                'driver' => 'manual_mfs',
+                'description' => 'Manual Rocket payment with transaction ID verification.',
+                'is_test_mode' => false,
+                'status' => false,
+                'sort_order' => 110,
+                'credentials' => [],
+                'settings' => [
+                    'currency' => 'BDT',
+                    'account_type' => 'merchant',
+                    'account_name' => '',
+                    'account_number' => '',
+                    'instructions' => 'Send the exact order amount and submit your transaction ID.',
+                ],
+            ],
+            [
+                'name' => 'Upay (Manual)',
+                'slug' => 'upay-manual',
+                'code' => 'upay_manual',
+                'type' => 'offline',
+                'driver' => 'manual_mfs',
+                'description' => 'Manual Upay payment with transaction ID verification.',
+                'is_test_mode' => false,
+                'status' => false,
+                'sort_order' => 120,
+                'credentials' => [],
+                'settings' => [
+                    'currency' => 'BDT',
+                    'account_type' => 'merchant',
+                    'account_name' => '',
+                    'account_number' => '',
+                    'instructions' => 'Send the exact order amount and submit your transaction ID.',
+                ],
+            ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Cash On Delivery
+            |--------------------------------------------------------------------------
+            */
+
             [
                 'name' => 'Cash on Delivery',
                 'slug' => 'cash-on-delivery',
@@ -137,28 +235,34 @@ class PaymentProviderSeeder extends Seeder
                 'type' => 'offline',
                 'driver' => 'cod',
                 'description' => 'Cash payment collected by courier on delivery.',
-                'is_test_mode' => true,
+                'is_test_mode' => false,
                 'status' => true,
-                'sort_order' => 90,
+                'sort_order' => 130,
                 'credentials' => [],
                 'settings' => [
                     'currency' => 'BDT',
+                    'instructions' => 'Pay cash when your order is delivered.',
                 ],
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Future / Unavailable Offline Methods
+            |--------------------------------------------------------------------------
+            */
+
             [
                 'name' => 'Bank Transfer',
                 'slug' => 'bank-transfer',
                 'code' => 'bank_transfer',
                 'type' => 'offline',
                 'driver' => 'bank_transfer',
-                'description' => 'Direct bank transfer payment.',
-                'is_test_mode' => true,
-                'status' => true,
-                'sort_order' => 100,
+                'description' => 'Bank transfer with administrator verification.',
+                'is_test_mode' => false,
+                'status' => false,
+                'sort_order' => 140,
                 'credentials' => [],
-                'settings' => [
-                    'currency' => 'BDT',
-                ],
+                'settings' => ['currency' => 'BDT'],
             ],
             [
                 'name' => 'Manual Payment',
@@ -166,19 +270,17 @@ class PaymentProviderSeeder extends Seeder
                 'code' => 'manual',
                 'type' => 'offline',
                 'driver' => 'manual',
-                'description' => 'Payment verified manually by administrator.',
-                'is_test_mode' => true,
-                'status' => true,
-                'sort_order' => 110,
+                'description' => 'Generic manual payment provider.',
+                'is_test_mode' => false,
+                'status' => false,
+                'sort_order' => 150,
                 'credentials' => [],
-                'settings' => [
-                    'currency' => 'BDT',
-                ],
+                'settings' => ['currency' => 'BDT'],
             ],
         ];
 
         foreach ($providers as $provider) {
-            PaymentProvider::updateOrCreate(
+            PaymentProvider::firstOrCreate(
                 ['code' => $provider['code']],
                 $provider
             );

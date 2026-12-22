@@ -20,6 +20,10 @@ use App\Http\Controllers\Admin\MembershipTierController;
 use App\Http\Controllers\Admin\CustomerMembershipController;
 use App\Http\Controllers\Admin\EmailCampaignController;
 use App\Http\Controllers\EmailCampaignUnsubscribeController;
+use App\Http\Controllers\Store\CheckoutController;
+use App\Http\Controllers\Admin\PaymentProviderController;
+use App\Http\Controllers\Admin\RefundController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -33,6 +37,27 @@ Route::get('/', [HomeController::class, 'index'])
 Route::resource('cart', CartController::class)
     ->only(['index', 'store', 'update', 'destroy'])
     ->names('store.cart');
+
+
+Route::get('/checkout', [
+    CheckoutController::class,
+    'index',
+])
+    ->name('store.checkout.index');
+
+Route::post('/checkout', [
+    CheckoutController::class,
+    'store',
+])
+    ->middleware('throttle:10,1')
+    ->name('store.checkout.store');
+
+Route::get('/checkout/complete/{orderNumber}', [
+    CheckoutController::class,
+    'complete',
+])
+    ->name('store.checkout.complete');
+
 
 /*
 |--------------------------------------------------------------------------
@@ -240,8 +265,129 @@ Route::prefix('admin')
             ->except(['show']);
 
         Route::resource('inventory-stocks', InventoryStockController::class);
-    });
 
+
+        /*
+|--------------------------------------------------------------------------
+| Payment Provider Management
+|--------------------------------------------------------------------------
+*/
+
+        Route::get('payment-providers', [
+            PaymentProviderController::class,
+            'index',
+        ])
+            ->middleware('permission:payments.view')
+            ->name('payment-providers.index');
+
+        Route::get('payment-providers/{paymentProvider}/edit', [
+            PaymentProviderController::class,
+            'edit',
+        ])
+            ->middleware('permission:payments.edit')
+            ->whereNumber('paymentProvider')
+            ->name('payment-providers.edit');
+
+        Route::put('payment-providers/{paymentProvider}', [
+            PaymentProviderController::class,
+            'update',
+        ])
+            ->middleware('permission:payments.edit')
+            ->whereNumber('paymentProvider')
+            ->name('payment-providers.update');
+
+        Route::patch('payment-providers/{paymentProvider}/toggle-status', [
+            PaymentProviderController::class,
+            'toggleStatus',
+        ])
+            ->middleware('permission:payments.manage')
+            ->whereNumber('paymentProvider')
+            ->name('payment-providers.toggle-status');
+
+
+/*
+|--------------------------------------------------------------------------
+| Payment Management
+|--------------------------------------------------------------------------
+*/
+
+        Route::get('payments', [
+            \App\Http\Controllers\Admin\PaymentManagementController::class,
+            'index',
+        ])
+            ->middleware('permission:payments.view')
+            ->name('payments.index');
+
+        Route::get('payments/{payment}', [
+            \App\Http\Controllers\Admin\PaymentManagementController::class,
+            'show',
+        ])
+            ->middleware('permission:payments.view')
+            ->whereNumber('payment')
+            ->name('payments.show');
+
+        Route::post('payments/{payment}/approve', [
+            \App\Http\Controllers\Admin\PaymentManagementController::class,
+            'approve',
+        ])
+            ->middleware('permission:payments.manage')
+            ->whereNumber('payment')
+            ->name('payments.approve');
+
+        Route::post('payments/{payment}/reject', [
+            \App\Http\Controllers\Admin\PaymentManagementController::class,
+            'reject',
+        ])
+            ->middleware('permission:payments.manage')
+            ->whereNumber('payment')
+            ->name('payments.reject');
+
+        Route::post('payments/{payment}/confirm-cod', [
+            \App\Http\Controllers\Admin\PaymentManagementController::class,
+            'confirmCod',
+        ])
+            ->middleware('permission:payments.manage')
+            ->whereNumber('payment')
+            ->name('payments.confirm-cod');
+
+
+/*
+|--------------------------------------------------------------------------
+| Refund Management
+|--------------------------------------------------------------------------
+*/
+
+        Route::get('refunds', [
+            RefundController::class,
+            'index',
+        ])
+            ->middleware('permission:payments.view')
+            ->name('refunds.index');
+
+        Route::get('refunds/{paymentRefund}', [
+            RefundController::class,
+            'show',
+        ])
+            ->middleware('permission:payments.view')
+            ->whereNumber('paymentRefund')
+            ->name('refunds.show');
+
+        Route::post('refunds/{paymentRefund}/confirm', [
+            RefundController::class,
+            'confirm',
+        ])
+            ->middleware('permission:payments.refund')
+            ->whereNumber('paymentRefund')
+            ->name('refunds.confirm');
+
+        Route::post('refunds/{paymentRefund}/reject', [
+            RefundController::class,
+            'reject',
+        ])
+            ->middleware('permission:payments.refund')
+            ->whereNumber('paymentRefund')
+            ->name('refunds.reject');
+    });
 
 
 /*

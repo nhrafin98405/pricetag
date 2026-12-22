@@ -11,6 +11,81 @@ class Order extends Model
 {
     use HasFactory;
 
+    /*
+    |--------------------------------------------------------------------------
+    | Order Statuses
+    |--------------------------------------------------------------------------
+    */
+
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_CONFIRMED = 'confirmed';
+
+    public const STATUS_PROCESSING = 'processing';
+
+    public const STATUS_COMPLETED = 'completed';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payment Statuses
+    |--------------------------------------------------------------------------
+    */
+
+    public const PAYMENT_STATUS_PENDING = 'pending';
+
+    public const PAYMENT_STATUS_PROCESSING = 'processing';
+
+    public const PAYMENT_STATUS_PAID = 'paid';
+
+    public const PAYMENT_STATUS_FAILED = 'failed';
+
+    public const PAYMENT_STATUS_PARTIALLY_REFUNDED = 'partially_refunded';
+
+    public const PAYMENT_STATUS_REFUNDED = 'refunded';
+
+    public const PAYMENT_STATUS_CANCELLED = 'cancelled';
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fulfillment Statuses
+    |--------------------------------------------------------------------------
+    */
+
+    public const FULFILLMENT_UNFULFILLED = 'unfulfilled';
+
+    public const FULFILLMENT_PARTIALLY_FULFILLED = 'partially_fulfilled';
+
+    public const FULFILLMENT_FULFILLED = 'fulfilled';
+
+    /*
+    |--------------------------------------------------------------------------
+    | Allowed Order Status Transitions
+    |--------------------------------------------------------------------------
+    */
+
+    public const STATUS_TRANSITIONS = [
+        self::STATUS_PENDING => [
+            self::STATUS_CONFIRMED,
+            self::STATUS_CANCELLED,
+        ],
+
+        self::STATUS_CONFIRMED => [
+            self::STATUS_PROCESSING,
+            self::STATUS_CANCELLED,
+        ],
+
+        self::STATUS_PROCESSING => [
+            self::STATUS_COMPLETED,
+            self::STATUS_CANCELLED,
+        ],
+
+        self::STATUS_COMPLETED => [],
+
+        self::STATUS_CANCELLED => [],
+    ];
+
     protected $fillable = [
         'user_id',
         'order_number',
@@ -145,6 +220,32 @@ class Order extends Model
 
     /*
     |--------------------------------------------------------------------------
+    | Order Lifecycle Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    public function canTransitionTo(string $status): bool
+    {
+        $allowedStatuses = self::STATUS_TRANSITIONS[$this->status] ?? [];
+
+        return in_array($status, $allowedStatuses, true);
+    }
+
+    public function allowedNextStatuses(): array
+    {
+        return self::STATUS_TRANSITIONS[$this->status] ?? [];
+    }
+
+    public function isFinalStatus(): bool
+    {
+        return in_array($this->status, [
+            self::STATUS_COMPLETED,
+            self::STATUS_CANCELLED,
+        ], true);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Accessors
     |--------------------------------------------------------------------------
     */
@@ -156,22 +257,32 @@ class Order extends Model
 
     public function getIsPaidAttribute(): bool
     {
-        return $this->payment_status === 'paid';
+        return $this->payment_status === self::PAYMENT_STATUS_PAID;
     }
 
     public function getIsCancelledAttribute(): bool
     {
-        return $this->status === 'cancelled';
+        return $this->status === self::STATUS_CANCELLED;
     }
 
     public function getIsCompletedAttribute(): bool
     {
-        return $this->status === 'completed';
+        return $this->status === self::STATUS_COMPLETED;
+    }
+
+    public function getCanBeCancelledAttribute(): bool
+    {
+        return $this->canTransitionTo(self::STATUS_CANCELLED);
+    }
+
+    public function getCanBeCompletedAttribute(): bool
+    {
+        return $this->canTransitionTo(self::STATUS_COMPLETED);
     }
 
     public function getItemCountAttribute(): int
     {
-        return $this->items()->sum('quantity');
+        return (int) $this->items()->sum('quantity');
     }
 
     /*

@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -38,6 +39,12 @@ return new class extends Migration
             $table->boolean('marketing_email_opt_in')
                 ->default(false)
                 ->index();
+
+            $table->timestamp('marketing_email_opted_in_at')
+                ->nullable();
+
+            $table->timestamp('marketing_email_unsubscribed_at')
+                ->nullable();
 
             // Membership Consent
             $table->boolean('membership_opt_in')

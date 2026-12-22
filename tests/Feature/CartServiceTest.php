@@ -14,6 +14,7 @@ use App\Models\InventoryLocation;
 use App\Models\InventoryStock;
 use App\Models\Warehouse;
 use App\Models\User;
+use App\Models\Order;
 
 class CartServiceTest extends TestCase
 {
@@ -753,7 +754,7 @@ class CartServiceTest extends TestCase
         ]);
     }
 
-    
+
 
     public function test_unique_constraint_recovery_returns_existing_active_cart(): void
     {
@@ -862,5 +863,99 @@ class CartServiceTest extends TestCase
             $this->assertSame($exception, $thrown);
             $this->assertSame(3, $service->lookupCalls);
         }
+    }
+
+
+    public function test_guest_can_have_multiple_historical_carts_for_same_session(): void
+    {
+        $sessionId = 'historical-guest-session';
+
+        $firstCart = Cart::create([
+            'user_id' => null,
+            'session_id' => $sessionId,
+            'status' => 'converted',
+            'currency' => 'BDT',
+        ]);
+
+        $secondCart = Cart::create([
+            'user_id' => null,
+            'session_id' => $sessionId,
+            'status' => 'converted',
+            'currency' => 'BDT',
+        ]);
+
+        $this->assertNotSame($firstCart->id, $secondCart->id);
+
+        $this->assertSame(
+            2,
+            Cart::query()
+                ->where('session_id', $sessionId)
+                ->where('status', 'converted')
+                ->count()
+        );
+    }
+
+    public function test_authenticated_customer_can_have_multiple_historical_carts(): void
+    {
+        $user = User::factory()->create();
+
+        $firstCart = Cart::create([
+            'user_id' => $user->id,
+            'session_id' => null,
+            'status' => 'converted',
+            'currency' => 'BDT',
+        ]);
+
+        $secondCart = Cart::create([
+            'user_id' => $user->id,
+            'session_id' => null,
+            'status' => 'converted',
+            'currency' => 'BDT',
+        ]);
+
+        $this->assertNotSame($firstCart->id, $secondCart->id);
+
+        $this->assertSame(
+            2,
+            Cart::query()
+                ->where('user_id', $user->id)
+                ->where('status', 'converted')
+                ->count()
+        );
+    }
+
+    public function test_converted_cart_can_be_linked_to_only_one_order(): void
+    {
+        $order = Order::create([
+            'order_number' => 'TEST-ORDER-' . uniqid(),
+            'customer_name' => 'Test Customer',
+            'status' => 'pending',
+            'payment_status' => 'pending',
+            'fulfillment_status' => 'unfulfilled',
+            'currency' => 'BDT',
+        ]);
+
+        $firstCart = Cart::create([
+            'session_id' => 'order-link-session-001',
+            'status' => 'converted',
+            'currency' => 'BDT',
+            'converted_order_id' => $order->id,
+        ]);
+
+        $this->assertSame(
+            $order->id,
+            $firstCart->fresh()->convertedOrder->id
+        );
+
+        $this->expectException(
+            \Illuminate\Database\UniqueConstraintViolationException::class
+        );
+
+        Cart::create([
+            'session_id' => 'order-link-session-002',
+            'status' => 'converted',
+            'currency' => 'BDT',
+            'converted_order_id' => $order->id,
+        ]);
     }
 }

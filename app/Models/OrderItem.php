@@ -63,18 +63,57 @@ class OrderItem extends Model
         );
     }
 
-    public function getCalculatedLineTotalAttribute(): float
+    /**
+     * Inventory reservations allocated to this order item.
+     */
+    public function inventoryReservations(): HasMany
     {
-        return max(
-            0,
-            ($this->quantity * (float) $this->unit_price)
-                - (float) $this->discount_total
-                + (float) $this->tax_total
-        );
+        return $this->hasMany(InventoryReservation::class);
     }
+
+    /**
+     * Active inventory reservations.
+     */
+    public function activeInventoryReservations(): HasMany
+    {
+        return $this->hasMany(InventoryReservation::class)
+            ->where(
+                'status',
+                InventoryReservation::STATUS_RESERVED
+            );
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(ProductReview::class)
             ->orderByDesc('created_at');
+    }
+
+    /**
+     * Tax-inclusive final line total.
+     *
+     * Checkout stores the discounted gross amount, including tax,
+     * directly in line_total. Do not add tax_total again.
+     */
+    public function getCalculatedLineTotalAttribute(): float
+    {
+        return max(0, (float) $this->line_total);
+    }
+
+    /**
+     * Total currently reserved quantity.
+     */
+    public function getReservedQuantityAttribute(): int
+    {
+        return (int) $this->activeInventoryReservations()
+            ->sum('quantity');
+    }
+
+    /**
+     * Determine whether the complete order item quantity is reserved.
+     */
+    public function getIsFullyReservedAttribute(): bool
+    {
+        return $this->reserved_quantity >= $this->quantity;
     }
 }

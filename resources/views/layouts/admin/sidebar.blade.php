@@ -31,7 +31,6 @@
             </a>
         </li>
 
-
         <!-- Product Management -->
         <li class="{{ request()->routeIs('admin.products.*', 'admin.categories.*', 'admin.collections.*', 'admin.attributes.*') ? 'mm-active' : '' }}">
 
@@ -78,7 +77,6 @@
 
             </ul>
         </li>
-
 
         <!-- Homepage CMS -->
         <li class="{{ request()->routeIs('admin.homepage-sections.*', 'admin.homepage-banners.*', 'admin.homepage-section-items.*') ? 'mm-active' : '' }}">
@@ -158,7 +156,7 @@
             </ul>
         </li>
 
-        {{-- Customer Management --}}
+        <!-- Customer Management -->
         @can('customers.view')
         <li class="{{ request()->routeIs('admin.customers.*') ? 'mm-active' : '' }}">
             <a href="{{ route('admin.customers.index') }}">
@@ -182,6 +180,7 @@
             </a>
 
             <ul>
+
                 <!-- Coupons & Discounts -->
                 @can('coupons.view')
                 <li class="{{ request()->routeIs('admin.coupons.*') ? 'mm-active' : '' }}">
@@ -201,11 +200,66 @@
                     </a>
                 </li>
                 @endcan
+
+            </ul>
+        </li>
+        @endcanany
+
+        <!-- Payment & Orders Management -->
+        @canany(['orders.view','orders.manage','payments.view','payments.edit','payments.manage'])
+
+        <li class="{{ request()->routeIs(
+                'admin.payment-providers.*',
+                'admin.orders.*',
+                'admin.payments.*',
+                'admin.refunds.*'
+            ) ? 'mm-active' : '' }}">
+
+            <a href="javascript:;" class="has-arrow">
+                <div class="parent-icon">
+                    <i class="bx bx-credit-card"></i>
+                </div>
+                <div class="menu-title">Payment & Orders</div>
+            </a>
+
+            <ul>
+
+                {{-- Payment Providers --}}
+                @canany(['payments.view', 'payments.edit', 'payments.manage'])
+                <li class="{{ request()->routeIs('admin.payment-providers.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.payment-providers.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Payment Providers
+                    </a>
+                </li>
+                @endcanany
+
+                {{-- Payments --}}
+                @can('payments.view')
+                <li class="{{ request()->routeIs('admin.payments.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.payments.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Payments
+                    </a>
+                </li>
+                @endcan
+
+                {{-- Refunds --}}
+                @can('payments.view')
+                <li class="{{ request()->routeIs('admin.refunds.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.refunds.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Refunds
+                    </a>
+                </li>
+                @endcan
+
             </ul>
 
         </li>
         @endcanany
-        {{-- Membership Management --}}
+
+        <!-- Membership Management -->
         @can('memberships.view')
         <li class="{{ request()->routeIs('admin.membership-tiers.*', 'admin.customer-memberships.*') ? 'mm-active' : '' }}">
 
@@ -217,7 +271,8 @@
             </a>
 
             <ul>
-                {{-- Membership Tiers --}}
+
+                <!-- Membership Tiers -->
                 <li class="{{ request()->routeIs('admin.membership-tiers.*') ? 'mm-active' : '' }}">
                     <a href="{{ route('admin.membership-tiers.index') }}">
                         <i class="bx bx-radio-circle"></i>
@@ -225,13 +280,14 @@
                     </a>
                 </li>
 
-                {{-- Customer Memberships --}}
+                <!-- Customer Memberships -->
                 <li class="{{ request()->routeIs('admin.customer-memberships.*') ? 'mm-active' : '' }}">
                     <a href="{{ route('admin.customer-memberships.index') }}">
                         <i class="bx bx-radio-circle"></i>
                         Customer Memberships
                     </a>
                 </li>
+
             </ul>
 
         </li>

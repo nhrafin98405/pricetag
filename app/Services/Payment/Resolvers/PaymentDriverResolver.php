@@ -21,7 +21,26 @@ class PaymentDriverResolver
         string $code,
         string $driverClass
     ): static {
-        if (! is_a($driverClass, PaymentDriverInterface::class, true)) {
+
+        $code = strtolower(trim($code));
+
+        if ($code === '') {
+            throw new InvalidArgumentException(
+                'Payment driver code cannot be empty.'
+            );
+        }
+
+        if (! class_exists($driverClass)) {
+            throw new InvalidArgumentException(
+                "Payment driver class [{$driverClass}] does not exist."
+            );
+        }
+
+        if (! is_a(
+            $driverClass,
+            PaymentDriverInterface::class,
+            true
+        )) {
             throw new InvalidArgumentException(
                 "Driver [{$driverClass}] must implement PaymentDriverInterface."
             );
@@ -37,6 +56,8 @@ class PaymentDriverResolver
      */
     public function resolve(string $code): PaymentDriverInterface
     {
+        $code = strtolower(trim($code));
+
         $driverClass = $this->drivers[$code] ?? null;
 
         if (! $driverClass) {
@@ -45,7 +66,15 @@ class PaymentDriverResolver
             );
         }
 
-        return app($driverClass);
+        $driver = app($driverClass);
+
+        if (! $driver instanceof PaymentDriverInterface) {
+            throw new InvalidArgumentException(
+                "Resolved driver [{$code}] is invalid."
+            );
+        }
+
+        return $driver;
     }
 
     /**
@@ -53,7 +82,7 @@ class PaymentDriverResolver
      */
     public function has(string $code): bool
     {
-        return isset($this->drivers[$code]);
+        return isset($this->drivers[strtolower(trim($code))]);
     }
 
     /**

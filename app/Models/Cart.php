@@ -17,6 +17,7 @@ class Cart extends Model
         'status',
         'currency',
         'coupon_code',
+        'converted_order_id',
 
         // Cart totals
         'subtotal',
@@ -74,6 +75,11 @@ class Cart extends Model
     public function items(): HasMany
     {
         return $this->hasMany(CartItem::class);
+    }
+
+    public function convertedOrder(): BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'converted_order_id');
     }
 
     /*

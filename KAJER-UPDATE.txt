@@ -1,0 +1,217 @@
+amra ki ki kirci r ki ki baki ache akta list deo point kore
+PriceTag Project — সম্পন্ন ও বাকি কাজের সম্পূর্ণ তালিকা
+আমাদের আগের Development Progress এবং সর্বশেষ Test Results অনুযায়ী তালিকাটি সাজিয়ে দিলাম।
+
+1. সম্পন্ন কাজ
+A. Admin Console
+Super Admin Dashboard UI — মূল কাজ সম্পন্ন।
+
+Customer Management — সম্পন্ন।
+
+Inventory Management — সম্পন্ন।
+
+Coupon Management — সম্পন্ন।
+
+Discount Management — সম্পন্ন।
+
+Membership Tier Management — সম্পন্ন।
+
+Customer Membership Assignment — সম্পন্ন।
+
+Membership Cancellation — সম্পন্ন।
+
+Membership History — সম্পন্ন।
+
+B. Membership System
+Manual Membership Assignment — সম্পন্ন।
+
+Automatic Membership Upgrade — সম্পন্ন।
+
+Membership Renewal — সম্পন্ন।
+
+Membership Suspension — সম্পন্ন।
+
+Membership Reactivation — সম্পন্ন।
+
+Membership Expiration — Scheduler Task তৈরি ও Execution Verified।
+
+Membership Expiry Reminder — Scheduler Task তৈরি ও Execution Verified।
+
+Cancelled Membership Reassignment — সম্পন্ন।
+
+Fresh Target Calculation — সম্পন্ন।
+
+Purchase Amount অনুযায়ী Upgrade — সম্পন্ন।
+
+Completed Order অনুযায়ী Upgrade — সম্পন্ন।
+
+Refund Adjustment — সম্পন্ন।
+
+Duplicate Order Processing Prevention — সম্পন্ন।
+
+Membership Opt-in — সম্পন্ন।
+
+C. Customer Email System
+Customer Registration Thank-you Email — সম্পন্ন।
+
+Password Setup Invitation — সম্পন্ন।
+
+Password Setup-এর পর Welcome Email — সম্পন্ন।
+
+Marketing Email Opt-in — সম্পন্ন।
+
+Membership Opt-in সংক্রান্ত Email Information — সম্পন্ন।
+
+Email Campaign Admin Management — মূল Implementation সম্পন্ন।
+
+Email Campaign Recipient Management — সম্পন্ন।
+
+Scheduled Email Campaign — Implementation সম্পন্ন।
+
+Campaign Cancellation — সম্পন্ন।
+
+Unsubscribe System — সম্পন্ন।
+
+Customer Consent Rechecking — সম্পন্ন।
+
+Email Campaign Queue Jobs — সম্পন্ন।
+
+D. Automated Testing
+MembershipTargetServiceTest — 12 Passed।
+
+Membership Regression Tests — 27 Passed, 104 Assertions।
+
+EmailCampaign Tests — 34 Passed, 105 Assertions।
+
+Registration ও Password Reset Tests — আগের যাচাইয়ে 8 Passed।
+
+Customer Controller Tests — আগের যাচাইয়ে 5 Passed।
+
+2. এখনো বাকি কাজ
+A. Email Campaign Final Verification
+Queue Worker বাস্তবে Job Process করছে কি না নিশ্চিত করা।
+
+বাস্তব Campaign SMTP Delivery পরীক্ষা।
+
+Campaign-এর Counter ও Status Final Verification।
+
+Unsubscribe-এর পর Campaign Counter Refresh আচরণ পর্যালোচনা।
+
+Hostinger-এ Queue Worker ও Scheduler Configuration।
+
+B. Checkout & Order Management — Step 1.20
+Shopping Cart।
+
+Checkout Process।
+
+Customer Address Integration।
+
+Order Creation।
+
+Order Number Generation।
+
+Order Items ও Price Snapshot।
+
+Coupon Integration।
+
+Discount Integration।
+
+Membership Benefits Integration।
+
+Shipping Charge।
+
+Payment Gateway Integration।
+
+Payment Verification।
+
+Order Status Management।
+
+Order Cancellation।
+
+Refund Management।
+
+Invoice Generation।
+
+Customer Order History।
+
+Admin Order Management।
+
+C. Storefront / Frontend Integration
+Homepage।
+
+Product Listing।
+
+Product Details।
+
+Category Pages।
+
+Shopping Cart UI।
+
+Checkout UI।
+
+Customer Account।
+
+Membership Display।
+
+Order Tracking।
+
+Responsive Design ও Mobile Optimization।
+
+D. Planned Additional Features
+Product Cost & Selling Price Management।
+
+Purchase History ও পৃথক Purchase Cost Tracking।
+
+Men’s Outfit Combo Builder।
+
+Women’s Outfit Combo Builder।
+
+Admin Combo Rules।
+
+Customer Combo Customization।
+
+Membership Card — Silver, Gold, Platinum।
+
+Membership Automatic Tier Upgrade Configuration।
+
+E. Security & Final Testing
+Full Feature Test Suite।
+
+Checkout Security।
+
+Payment Security।
+
+Inventory Stock Consistency।
+
+Duplicate Order Prevention।
+
+Payment Callback Verification।
+
+Admin Permission Audit।
+
+Performance Optimization।
+
+Error Logging ও Monitoring।
+
+Backup Configuration।
+
+F. Hostinger Live Deployment
+Production Database Setup।
+
+Domain ও SSL Configuration।
+
+Production .env Configuration।
+
+SMTP Configuration।
+
+Queue Worker Setup।
+
+Scheduler Setup।
+
+Storage Link ও File Permissions।
+
+Migration ও Seeder Execution।
+
+Live Payment Testing।
+
+Final Production Testing।
