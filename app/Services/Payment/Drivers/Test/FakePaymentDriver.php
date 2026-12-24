@@ -42,6 +42,8 @@ class FakePaymentDriver extends AbstractPaymentDriver
                 'payment_id' => $payment->id,
                 'transaction_id' => $payment->transaction_id,
                 'status' => 'paid',
+                'amount' => (float) $payment->amount,
+                'currency' => strtoupper($payment->currency),
                 'is_test' => true,
             ]
         );
@@ -54,16 +56,39 @@ class FakePaymentDriver extends AbstractPaymentDriver
         array $payload,
         array $headers = []
     ): array {
+        $data = [
+            'payment_id' => $payload['payment_id'] ?? null,
+            'transaction_id' => $payload['transaction_id'] ?? null,
+            'status' => $payload['status'] ?? null,
+            'payload' => $payload,
+            'headers_received' => ! empty($headers),
+            'is_test' => true,
+        ];
+
+        if (array_key_exists('amount', $payload)) {
+            $data['amount'] = $payload['amount'];
+        }
+
+        if (array_key_exists('currency', $payload)) {
+            $data['currency'] = $payload['currency'];
+        }
+
+        if (array_key_exists('provider_transaction_id', $payload)) {
+            $data['provider_transaction_id'] =
+                $payload['provider_transaction_id'];
+        }
+
+        if (array_key_exists('failure_code', $payload)) {
+            $data['failure_code'] = $payload['failure_code'];
+        }
+
+        if (array_key_exists('failure_message', $payload)) {
+            $data['failure_message'] = $payload['failure_message'];
+        }
+
         return $this->success(
             'Fake webhook handled successfully.',
-            [
-                'payment_id' => $payload['payment_id'] ?? null,
-                'transaction_id' => $payload['transaction_id'] ?? null,
-                'status' => $payload['status'] ?? null,
-                'payload' => $payload,
-                'headers_received' => ! empty($headers),
-                'is_test' => true,
-            ]
+            $data
         );
     }
 

@@ -4,6 +4,7 @@ namespace App\Services\Coupon;
 
 use App\Models\Coupon;
 use App\Models\CouponUsage;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -200,14 +201,8 @@ class CouponService
         $results = [];
         $totalDiscount = 0.00;
         $shippingDiscountTotal = 0.00;
-
-        // Tracks discounts already allocated to each cart item.
         $allocatedByItem = [];
-
-        // Used when detailed cart items are unavailable.
-        // Each discount reduces this remaining subtotal.
         $remainingCartSubtotal = $this->cartSubtotal($cart);
-
         $hasNonStackableDiscount = false;
 
         foreach ($automaticDiscounts as $discount) {
@@ -265,7 +260,6 @@ class CouponService
                 );
             }
 
-            // Without item details, use the tracked remaining subtotal.
             if (empty($cart['items'])) {
                 $remainingSubtotal = $remainingCartSubtotal;
             }
@@ -284,8 +278,6 @@ class CouponService
 
             $amount = min($amount, $remainingSubtotal);
 
-            // Reduce only product subtotal.
-            // Free shipping remains a separate discount.
             if (empty($cart['items'])) {
                 $remainingCartSubtotal = round(
                     max(0, $remainingCartSubtotal - $amount),
@@ -306,7 +298,6 @@ class CouponService
                 continue;
             }
 
-            // Allocate this discount proportionally across eligible items.
             $itemAllocations = [];
 
             if (
@@ -457,8 +448,6 @@ class CouponService
             $currency,
             $metadata
         ) {
-            // Lock the coupon first. This serializes usage-limit checks
-            // for this coupon across concurrent requests.
             $lockedCoupon = Coupon::query()
                 ->lockForUpdate()
                 ->findOrFail($coupon->id);
@@ -469,7 +458,6 @@ class CouponService
                 );
             }
 
-            // A null order ID must not be used for idempotency matching.
             if ($orderId !== null) {
                 $existingUsage = $lockedCoupon->usages()
                     ->where('order_id', $orderId)
@@ -520,8 +508,6 @@ class CouponService
                 );
             }
 
-            // Keep the same lock order as reserveUsage:
-            // Coupon first, then CouponUsage.
             $coupon = Coupon::query()
                 ->lockForUpdate()
                 ->findOrFail($snapshot->coupon_id);
@@ -549,6 +535,33 @@ class CouponService
 
             return $lockedUsage->fresh();
         });
+    }
+
+    /**
+     * Apply every reserved coupon/automatic-discount usage belonging
+     * to an order after successful payment.
+     *
+     * Idempotent: already applied usages are not counted or incremented
+     * again. Only reserved usages are processed.
+     */
+    public function applyReservedUsagesForOrder(Order $order): int
+    {
+        return DB::transaction(function () use ($order) {
+            $usages = $order->couponUsages()
+                ->where('status', 'reserved')
+                ->orderBy('id')
+                ->get();
+
+            $appliedCount = 0;
+
+            foreach ($usages as $usage) {
+                $this->applyReservedUsage($usage);
+
+                $appliedCount++;
+            }
+
+            return $appliedCount;
+        }, 3);
     }
 
     /**
@@ -719,8 +732,6 @@ class CouponService
 
     /**
      * Resolve eligible cart items according to discount scope.
-     *
-     * Original collection keys are preserved for item allocation.
      */
     private function eligibleItems(
         Coupon $coupon,
@@ -781,8 +792,6 @@ class CouponService
 
     /**
      * Determine whether a cart item is on sale.
-     *
-     * Cart data must contain effective variant/product prices.
      */
     private function isSaleItem(array $item): bool
     {
@@ -945,8 +954,6 @@ class CouponService
 
     /**
      * Calculate fixed or percentage discount.
-     *
-     * A free-shipping-only rule may have no product discount type.
      */
     private function calculateAmount(
         Coupon $coupon,

@@ -5,12 +5,18 @@ namespace App\Services\Payment;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentProvider;
+use App\Services\Coupon\CouponService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class PaymentManagementService
 {
+    public function __construct(
+        protected CouponService $couponService
+    ) {
+    }
+
     /**
      * Approve a customer-submitted manual MFS payment.
      *
@@ -117,6 +123,10 @@ class PaymentManagementService
             $order->payment_status = Order::PAYMENT_STATUS_PAID;
             $order->paid_at = $now;
             $order->save();
+
+            // Apply all reserved coupon and automatic discount usages.
+            // This runs inside the same database transaction.
+            $this->couponService->applyReservedUsagesForOrder($order);
 
             return $payment->fresh(['order']);
         }, 3);
@@ -294,6 +304,10 @@ class PaymentManagementService
             $order->payment_status = Order::PAYMENT_STATUS_PAID;
             $order->paid_at = $now;
             $order->save();
+
+            // Apply reserved coupon and automatic discount usages.
+            // Payment and coupon changes remain atomic.
+            $this->couponService->applyReservedUsagesForOrder($order);
 
             return $payment->fresh(['order']);
         }, 3);

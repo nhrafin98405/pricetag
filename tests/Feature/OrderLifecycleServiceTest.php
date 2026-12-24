@@ -2,14 +2,25 @@
 
 namespace Tests\Feature;
 
+use App\Models\Coupon;
+use App\Models\CouponUsage;
+use App\Models\InventoryLocation;
+use App\Models\InventoryMovement;
+use App\Models\InventoryReservation;
+use App\Models\InventoryStock;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\User;
+use App\Models\Warehouse;
+use App\Services\Coupon\CouponService;
+use App\Services\Inventory\InventoryReservationService;
 use App\Services\MembershipTargetService;
 use App\Services\Order\OrderLifecycleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use InvalidArgumentException;
 use Mockery;
 use RuntimeException;
-use InvalidArgumentException;
 use Tests\TestCase;
 
 class OrderLifecycleServiceTest extends TestCase
@@ -44,7 +55,94 @@ class OrderLifecycleServiceTest extends TestCase
             'customer_name' => 'Lifecycle Test Customer',
             'subtotal' => 100,
             'grand_total' => 100,
+            'source' => 'web',
         ], $attributes));
+    }
+
+    private function createInventoryProduct(): Product
+    {
+        return Product::forceCreate([
+            'name' => 'Lifecycle Inventory Product',
+            'slug' => 'lifecycle-product-' . uniqid(),
+            'product_type' => 'simple',
+            'price' => 100,
+            'track_inventory' => true,
+            'allow_backorder' => false,
+            'min_order_quantity' => 1,
+            'status' => true,
+            'published_at' => now(),
+        ]);
+    }
+
+    private function createInventoryStock(
+        Product $product,
+        int $quantity
+    ): InventoryStock {
+        $warehouse = Warehouse::forceCreate([
+            'name' => 'Lifecycle Warehouse',
+            'code' => 'LWH-' . uniqid(),
+            'country' => 'Bangladesh',
+            'status' => true,
+        ]);
+
+        $location = InventoryLocation::forceCreate([
+            'warehouse_id' => $warehouse->id,
+            'name' => 'Lifecycle Location',
+            'code' => 'LLOC-' . uniqid(),
+            'type' => 'storage',
+            'status' => true,
+        ]);
+
+        return InventoryStock::forceCreate([
+            'warehouse_id' => $warehouse->id,
+            'location_id' => $location->id,
+            'product_id' => $product->id,
+            'product_variant_id' => null,
+            'quantity' => $quantity,
+            'reserved_quantity' => 0,
+            'reorder_level' => 0,
+            'reorder_quantity' => 0,
+            'status' => true,
+        ]);
+    }
+
+    private function createInventoryOrderItem(
+        Order $order,
+        Product $product,
+        int $quantity
+    ): OrderItem {
+        return OrderItem::forceCreate([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_variant_id' => null,
+            'product_name' => $product->name,
+            'unit_price' => 100,
+            'quantity' => $quantity,
+            'discount_total' => 0,
+            'tax_total' => 0,
+            'line_total' => $quantity * 100,
+        ]);
+    }
+
+    private function createLifecycleCoupon(): Coupon
+    {
+        return Coupon::create([
+            'name' => 'Lifecycle Test Coupon',
+            'code' => 'LIFE' . strtoupper(substr(uniqid(), -8)),
+            'application_type' => Coupon::APPLICATION_COUPON,
+            'discount_scope' => Coupon::SCOPE_ORDER,
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+            'minimum_order_amount' => 0,
+            'usage_count' => 0,
+            'is_first_order_only' => false,
+            'is_free_shipping' => false,
+            'individual_use' => false,
+            'is_stackable' => false,
+            'exclude_sale_items' => false,
+            'priority' => 0,
+            'status' => true,
+        ]);
     }
 
     /*
@@ -178,6 +276,113 @@ class OrderLifecycleServiceTest extends TestCase
 
     /*
     |--------------------------------------------------------------------------
+    | Completion Inventory Tests
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_completing_paid_order_deducts_reserved_inventory(): void
+    {
+        $order = $this->createOrder([
+            'status' => Order::STATUS_PROCESSING,
+            'payment_status' => Order::PAYMENT_STATUS_PAID,
+        ]);
+
+        $product = $this->createInventoryProduct();
+        $stock = $this->createInventoryStock($product, 10);
+
+        $item = $this->createInventoryOrderItem(
+            $order,
+            $product,
+            4
+        );
+
+        app(InventoryReservationService::class)->reserve($item);
+
+        $result = $this->lifecycleService->complete($order);
+
+        $this->assertSame(
+            Order::STATUS_COMPLETED,
+            $result->status
+        );
+
+        $this->assertSame(
+            6,
+            (int) $stock->fresh()->quantity
+        );
+
+        $this->assertSame(
+            0,
+            (int) $stock->fresh()->reserved_quantity
+        );
+
+        $this->assertDatabaseHas('inventory_reservations', [
+            'order_item_id' => $item->id,
+            'status' => InventoryReservation::STATUS_DEDUCTED,
+        ]);
+
+        $this->assertDatabaseHas('inventory_movements', [
+            'inventory_stock_id' => $stock->id,
+            'type' => 'sale',
+            'quantity' => -4,
+        ]);
+    }
+
+    public function test_completing_order_deducts_inventory_from_multiple_warehouses(): void
+    {
+        $order = $this->createOrder([
+            'status' => Order::STATUS_PROCESSING,
+            'payment_status' => Order::PAYMENT_STATUS_PAID,
+        ]);
+
+        $product = $this->createInventoryProduct();
+
+        $firstStock = $this->createInventoryStock($product, 2);
+        $secondStock = $this->createInventoryStock($product, 5);
+
+        $item = $this->createInventoryOrderItem(
+            $order,
+            $product,
+            5
+        );
+
+        $inventoryService = app(InventoryReservationService::class);
+
+        $reservations = $inventoryService->reserve($item);
+
+        $this->assertCount(2, $reservations);
+
+        $this->lifecycleService->complete($order);
+
+        $this->assertSame(
+            0,
+            (int) $firstStock->fresh()->quantity
+        );
+
+        $this->assertSame(
+            2,
+            (int) $secondStock->fresh()->quantity
+        );
+
+        $this->assertSame(
+            0,
+            (int) $firstStock->fresh()->reserved_quantity
+        );
+
+        $this->assertSame(
+            0,
+            (int) $secondStock->fresh()->reserved_quantity
+        );
+
+        $this->assertSame(
+            2,
+            InventoryMovement::where('reference_type', 'order_item')
+                ->where('reference_id', (string) $item->id)
+                ->count()
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Idempotency Tests
     |--------------------------------------------------------------------------
     */
@@ -256,5 +461,221 @@ class OrderLifecycleServiceTest extends TestCase
         );
 
         $this->assertNotNull($result->completed_at);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cancellation Inventory Tests
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_cancelling_order_releases_reserved_inventory(): void
+    {
+        $order = $this->createOrder();
+
+        $product = $this->createInventoryProduct();
+        $stock = $this->createInventoryStock($product, 10);
+
+        $item = $this->createInventoryOrderItem(
+            $order,
+            $product,
+            4
+        );
+
+        app(InventoryReservationService::class)->reserve($item);
+
+        $result = $this->lifecycleService->cancel($order);
+
+        $this->assertSame(
+            Order::STATUS_CANCELLED,
+            $result->status
+        );
+
+        $this->assertNotNull($result->cancelled_at);
+
+        $this->assertSame(
+            10,
+            (int) $stock->fresh()->quantity
+        );
+
+        $this->assertSame(
+            0,
+            (int) $stock->fresh()->reserved_quantity
+        );
+
+        $this->assertDatabaseHas('inventory_reservations', [
+            'order_item_id' => $item->id,
+            'status' => InventoryReservation::STATUS_RELEASED,
+        ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cancellation Coupon Tests
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_cancelling_order_releases_reserved_coupon_usage(): void
+    {
+        $order = $this->createOrder();
+
+        $coupon = $this->createLifecycleCoupon();
+
+        $couponUsage = app(CouponService::class)->reserveUsage(
+            $coupon,
+            null,
+            $order->id,
+            10,
+            'BDT'
+        );
+
+        $result = $this->lifecycleService->cancel($order);
+
+        $this->assertSame(
+            Order::STATUS_CANCELLED,
+            $result->status
+        );
+
+        $this->assertSame(
+            CouponUsage::STATUS_RELEASED,
+            $couponUsage->fresh()->status
+        );
+
+        $this->assertSame(
+            0,
+            (int) $coupon->fresh()->usage_count
+        );
+    }
+
+    public function test_cancelling_order_does_not_release_applied_coupon_usage(): void
+    {
+        $order = $this->createOrder();
+
+        $coupon = $this->createLifecycleCoupon();
+
+        $couponService = app(CouponService::class);
+
+        $couponUsage = $couponService->reserveUsage(
+            $coupon,
+            null,
+            $order->id,
+            10,
+            'BDT'
+        );
+
+        $couponService->applyReservedUsage($couponUsage);
+
+        $this->lifecycleService->cancel($order);
+
+        $this->assertSame(
+            CouponUsage::STATUS_APPLIED,
+            $couponUsage->fresh()->status
+        );
+
+        $this->assertSame(
+            1,
+            (int) $coupon->fresh()->usage_count
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cancellation Idempotency Tests
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_cancelling_order_twice_does_not_release_inventory_twice(): void
+    {
+        $order = $this->createOrder();
+
+        $product = $this->createInventoryProduct();
+        $stock = $this->createInventoryStock($product, 10);
+
+        $item = $this->createInventoryOrderItem(
+            $order,
+            $product,
+            4
+        );
+
+        app(InventoryReservationService::class)->reserve($item);
+
+        $this->lifecycleService->cancel($order);
+        $this->lifecycleService->cancel($order);
+
+        $this->assertSame(
+            10,
+            (int) $stock->fresh()->quantity
+        );
+
+        $this->assertSame(
+            0,
+            (int) $stock->fresh()->reserved_quantity
+        );
+
+        $this->assertSame(
+            1,
+            InventoryReservation::where('order_item_id', $item->id)
+                ->where(
+                    'status',
+                    InventoryReservation::STATUS_RELEASED
+                )
+                ->count()
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cancellation Safety Tests
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_order_cannot_be_cancelled_after_inventory_was_deducted(): void
+    {
+        $order = $this->createOrder([
+            'status' => Order::STATUS_PROCESSING,
+            'payment_status' => Order::PAYMENT_STATUS_PAID,
+        ]);
+
+        $product = $this->createInventoryProduct();
+        $stock = $this->createInventoryStock($product, 10);
+
+        $item = $this->createInventoryOrderItem(
+            $order,
+            $product,
+            4
+        );
+
+        $inventoryService = app(InventoryReservationService::class);
+
+        $inventoryService->reserve($item);
+        $inventoryService->deduct($item);
+
+        try {
+            $this->lifecycleService->cancel($order);
+
+            $this->fail(
+                'An order with deducted inventory must not be cancelled.'
+            );
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString(
+                'inventory has already been deducted',
+                $exception->getMessage()
+            );
+        }
+
+        $this->assertSame(
+            Order::STATUS_PROCESSING,
+            $order->fresh()->status
+        );
+
+        $this->assertSame(
+            6,
+            (int) $stock->fresh()->quantity
+        );
+
+        $this->assertSame(
+            0,
+            (int) $stock->fresh()->reserved_quantity
+        );
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services\Payment;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentProvider;
+use App\Services\Coupon\CouponService;
 use App\Services\Payment\Contracts\PaymentDriverInterface;
 use App\Services\Payment\Resolvers\PaymentDriverResolver;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,8 @@ use InvalidArgumentException;
 class PaymentService
 {
     public function __construct(
-        protected PaymentDriverResolver $resolver
+        protected PaymentDriverResolver $resolver,
+        protected CouponService $couponService
     ) {}
 
     /*
@@ -45,7 +47,7 @@ class PaymentService
             );
         }
 
-        if ($requireActive && !(bool) $provider->status) {
+        if ($requireActive && ! (bool) $provider->status) {
             throw new InvalidArgumentException(
                 "Payment provider [{$provider->code}] is not active."
             );
@@ -536,6 +538,14 @@ class PaymentService
 
             // Never downgrade an already paid payment.
             if ($lockedPayment->status === 'paid') {
+
+                // Repair any reserved coupon usage left behind
+                // by an earlier successful payment.
+                if ($order->status !== 'cancelled') {
+                    $this->couponService
+                        ->applyReservedUsagesForOrder($order);
+                }
+
                 return;
             }
 
@@ -575,6 +585,7 @@ class PaymentService
             } elseif ($gatewayStatus === 'failed') {
 
                 $paymentData['status'] = 'failed';
+
                 $paymentData['failed_at'] =
                     $lockedPayment->failed_at ?? now();
 
@@ -612,6 +623,16 @@ class PaymentService
 
             if ($paymentData) {
                 $lockedPayment->update($paymentData);
+            }
+
+            // Apply coupon usage only after successful payment.
+            // A cancelled order must not consume reserved coupon usage.
+            if (
+                $gatewayStatus === 'paid'
+                && $order->status !== 'cancelled'
+            ) {
+                $this->couponService
+                    ->applyReservedUsagesForOrder($order);
             }
         }, 3);
     }
