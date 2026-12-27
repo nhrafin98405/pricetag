@@ -4,6 +4,8 @@ namespace App\Services\Order;
 
 use App\Models\InventoryReservation;
 use App\Models\Order;
+use App\Models\Payment;
+use App\Models\PaymentRefund;
 use App\Services\Coupon\CouponService;
 use App\Services\Inventory\InventoryReservationService;
 use App\Services\MembershipTargetService;
@@ -149,10 +151,22 @@ class OrderLifecycleService
 
     /**
      * Cancel an eligible order and release reserved resources.
+     *
+     * Payment and refund records are checked before releasing inventory.
      */
     public function cancel(Order $order): Order
     {
         return DB::transaction(function () use ($order) {
+
+            /*
+             * Lock payments first to keep the same lock order
+             * used by PaymentManagementService and RefundService.
+             */
+            $lockedPayments = Payment::query()
+                ->where('order_id', $order->getKey())
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
 
             $lockedOrder = Order::query()
                 ->whereKey($order->getKey())
@@ -172,10 +186,56 @@ class OrderLifecycleService
                 );
             }
 
+            // Detect payment records added during the locking process.
+            $currentPaymentIds = Payment::query()
+                ->where('order_id', $lockedOrder->id)
+                ->orderBy('id')
+                ->pluck('id')
+                ->all();
+
+            $lockedPaymentIds = $lockedPayments
+                ->pluck('id')
+                ->all();
+
+            if ($currentPaymentIds !== $lockedPaymentIds) {
+                throw new RuntimeException(
+                    'Payment records changed while cancellation was being processed. Please retry.'
+                );
+            }
+
             $orderItems = $lockedOrder->items()
                 ->with('inventoryReservations')
                 ->orderBy('id')
                 ->get();
+
+            // Check deducted inventory before payment validation.
+            // This ensures the correct cancellation error is reported.
+            foreach ($orderItems as $orderItem) {
+
+                $reservations = $orderItem->inventoryReservations;
+
+                if ($reservations->isEmpty()) {
+                    continue;
+                }
+
+                $deductedQuantity = (int) $reservations
+                    ->where(
+                        'status',
+                        InventoryReservation::STATUS_DEDUCTED
+                    )
+                    ->sum('quantity');
+
+                if ($deductedQuantity > 0) {
+                    throw new RuntimeException(
+                        "Cannot cancel order because inventory has already been deducted for order item ID {$orderItem->id}."
+                    );
+                }
+            }
+
+            $this->assertPaymentsAllowCancellation(
+                $lockedOrder,
+                $lockedPayments
+            );
 
             foreach ($orderItems as $orderItem) {
 
@@ -227,6 +287,99 @@ class OrderLifecycleService
 
             return $lockedOrder->fresh();
         }, 3);
+    }
+
+    /**
+     * Ensure every payment and refund allows order cancellation.
+     */
+    protected function assertPaymentsAllowCancellation(
+        Order $order,
+        $payments
+    ): void {
+        /*
+         * Fail safely when the order says money is paid or processing
+         * but no payment record exists to verify the actual state.
+         */
+        if ($payments->isEmpty()) {
+
+            if (in_array($order->payment_status, [
+                'paid',
+                'processing',
+                'partially_refunded',
+            ], true)) {
+                throw new RuntimeException(
+                    'Cannot cancel this order because its payment status requires payment verification.'
+                );
+            }
+
+            return;
+        }
+
+        /*
+         * Lock pending refunds after payment and order locks.
+         * A pending refund must be resolved before cancellation.
+         */
+        $pendingRefunds = PaymentRefund::query()
+            ->whereIn('payment_id', $payments->pluck('id'))
+            ->whereIn('status', [
+                'pending',
+                'processing',
+            ])
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+
+        if ($pendingRefunds->isNotEmpty()) {
+            throw new RuntimeException(
+                'Cannot cancel this order while one or more refunds are pending. Resolve the refunds first.'
+            );
+        }
+
+        /*
+         * Verify every payment independently.
+         * The order-level payment_status alone is not sufficient
+         * when multiple payment records exist.
+         */
+        foreach ($payments as $payment) {
+
+            if (in_array($payment->status, [
+                'paid',
+                'processing',
+                'partially_refunded',
+            ], true)) {
+                throw new RuntimeException(
+                    "Cannot cancel this order because payment {$payment->payment_number} has not been fully refunded."
+                );
+            }
+
+            /*
+             * Unknown payment statuses must not be treated as safe.
+             */
+            if (! in_array($payment->status, [
+                'pending',
+                'failed',
+                'cancelled',
+                'refunded',
+            ], true)) {
+                throw new RuntimeException(
+                    "Cannot cancel this order because payment {$payment->payment_number} has an unsupported status."
+                );
+            }
+        }
+
+        /*
+         * If the aggregate order status still indicates a successful
+         * or partially refunded payment, require reconciliation first.
+         */
+        if (in_array($order->payment_status, [
+            'paid',
+            'processing',
+            'partially_refunded',
+        ], true)) {
+            throw new RuntimeException(
+                'Cannot cancel this order because its payment summary is inconsistent. Reconcile the payment records first.'
+            );
+        }
     }
 
     /**

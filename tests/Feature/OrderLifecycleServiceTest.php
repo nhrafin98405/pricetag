@@ -22,6 +22,8 @@ use InvalidArgumentException;
 use Mockery;
 use RuntimeException;
 use Tests\TestCase;
+use App\Models\Payment;
+use App\Models\PaymentRefund;
 
 class OrderLifecycleServiceTest extends TestCase
 {
@@ -142,6 +144,41 @@ class OrderLifecycleServiceTest extends TestCase
             'exclude_sale_items' => false,
             'priority' => 0,
             'status' => true,
+        ]);
+    }
+
+    private function createLifecyclePayment(
+        Order $order,
+        string $status,
+        float $amount = 100
+    ): Payment {
+        return Payment::forceCreate([
+            'order_id' => $order->id,
+            'payment_number' => 'LIFEPAY-' . strtoupper(uniqid()),
+            'provider' => 'bkash_manual',
+            'method' => 'bkash',
+            'status' => $status,
+            'currency' => 'BDT',
+            'amount' => $amount,
+            'transaction_id' => null,
+        ]);
+    }
+
+    private function createLifecycleRefund(
+        Order $order,
+        Payment $payment,
+        string $status,
+        float $amount = 100
+    ): PaymentRefund {
+        return PaymentRefund::forceCreate([
+            'payment_id' => $payment->id,
+            'order_id' => $order->id,
+            'refund_number' => 'LIFEREF-' . strtoupper(uniqid()),
+            'provider' => $payment->provider,
+            'method' => $payment->method,
+            'status' => $status,
+            'currency' => 'BDT',
+            'amount' => $amount,
         ]);
     }
 
@@ -676,6 +713,209 @@ class OrderLifecycleServiceTest extends TestCase
         $this->assertSame(
             0,
             (int) $stock->fresh()->reserved_quantity
+        );
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| Cancellation Payment Safety Tests
+|--------------------------------------------------------------------------
+*/
+
+    public function test_order_cannot_be_cancelled_with_paid_payment(): void
+    {
+        $order = $this->createOrder([
+            'payment_status' => 'paid',
+        ]);
+
+        $this->createLifecyclePayment($order, 'paid');
+
+        try {
+            $this->lifecycleService->cancel($order);
+
+            $this->fail('An order with a paid payment must not be cancelled.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString(
+                'has not been fully refunded',
+                $exception->getMessage()
+            );
+        }
+
+        $this->assertSame(
+            Order::STATUS_PENDING,
+            $order->fresh()->status
+        );
+    }
+
+    public function test_order_cannot_be_cancelled_with_partially_refunded_payment(): void
+    {
+        $order = $this->createOrder([
+            'payment_status' => 'partially_refunded',
+        ]);
+
+        $this->createLifecyclePayment($order, 'partially_refunded');
+
+        try {
+            $this->lifecycleService->cancel($order);
+
+            $this->fail(
+                'An order with a partially refunded payment must not be cancelled.'
+            );
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString(
+                'has not been fully refunded',
+                $exception->getMessage()
+            );
+        }
+
+        $this->assertSame(
+            Order::STATUS_PENDING,
+            $order->fresh()->status
+        );
+    }
+
+    public function test_order_cannot_be_cancelled_while_refund_is_pending(): void
+    {
+        $order = $this->createOrder([
+            'payment_status' => 'refunded',
+        ]);
+
+        $payment = $this->createLifecyclePayment(
+            $order,
+            'refunded'
+        );
+
+        $refund = $this->createLifecycleRefund(
+            $order,
+            $payment,
+            'pending'
+        );
+
+        try {
+            $this->lifecycleService->cancel($order);
+
+            $this->fail(
+                'An order with a pending refund must not be cancelled.'
+            );
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString(
+                'refunds are pending',
+                $exception->getMessage()
+            );
+        }
+
+        $this->assertSame(
+            'pending',
+            $refund->fresh()->status
+        );
+
+        $this->assertSame(
+            Order::STATUS_PENDING,
+            $order->fresh()->status
+        );
+    }
+
+    public function test_order_can_be_cancelled_after_full_refund(): void
+    {
+        $order = $this->createOrder([
+            'payment_status' => 'refunded',
+        ]);
+
+        $payment = $this->createLifecyclePayment(
+            $order,
+            'refunded'
+        );
+
+        $this->createLifecycleRefund(
+            $order,
+            $payment,
+            'processed'
+        );
+
+        $result = $this->lifecycleService->cancel($order);
+
+        $this->assertSame(
+            Order::STATUS_CANCELLED,
+            $result->status
+        );
+
+        $this->assertNotNull($result->cancelled_at);
+
+        $this->assertSame(
+            'refunded',
+            $payment->fresh()->status
+        );
+    }
+
+    public function test_order_cannot_be_cancelled_if_any_of_multiple_payments_is_paid(): void
+    {
+        $order = $this->createOrder([
+            'payment_status' => 'paid',
+        ]);
+
+        $this->createLifecyclePayment(
+            $order,
+            'refunded',
+            40
+        );
+
+        $this->createLifecyclePayment(
+            $order,
+            'paid',
+            60
+        );
+
+        try {
+            $this->lifecycleService->cancel($order);
+
+            $this->fail(
+                'An order with one paid payment must not be cancelled.'
+            );
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString(
+                'has not been fully refunded',
+                $exception->getMessage()
+            );
+        }
+
+        $this->assertSame(
+            Order::STATUS_PENDING,
+            $order->fresh()->status
+        );
+    }
+
+    public function test_order_can_be_cancelled_with_only_pending_or_failed_payments(): void
+    {
+        $pendingOrder = $this->createOrder();
+
+        $this->createLifecyclePayment(
+            $pendingOrder,
+            'pending'
+        );
+
+        $pendingResult = $this->lifecycleService->cancel(
+            $pendingOrder
+        );
+
+        $this->assertSame(
+            Order::STATUS_CANCELLED,
+            $pendingResult->status
+        );
+
+        $failedOrder = $this->createOrder();
+
+        $this->createLifecyclePayment(
+            $failedOrder,
+            'failed'
+        );
+
+        $failedResult = $this->lifecycleService->cancel(
+            $failedOrder
+        );
+
+        $this->assertSame(
+            Order::STATUS_CANCELLED,
+            $failedResult->status
         );
     }
 }

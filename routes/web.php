@@ -23,6 +23,7 @@ use App\Http\Controllers\EmailCampaignUnsubscribeController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Admin\PaymentProviderController;
 use App\Http\Controllers\Admin\RefundController;
+use App\Http\Controllers\Admin\OrderManagementController;
 
 
 /*
@@ -148,10 +149,10 @@ Route::prefix('admin')
             ->except(['show']);
 
         /*
-        |--------------------------------------------------------------------------
-        | Email Campaign Management
-        |--------------------------------------------------------------------------
-        */
+|--------------------------------------------------------------------------
+| Email Campaign Management
+|--------------------------------------------------------------------------
+*/
 
         Route::resource('email-campaigns', EmailCampaignController::class)
             ->parameters(['email-campaigns' => 'emailCampaign'])
@@ -305,7 +306,7 @@ Route::prefix('admin')
             ->name('payment-providers.toggle-status');
 
 
-/*
+        /*
 |--------------------------------------------------------------------------
 | Payment Management
 |--------------------------------------------------------------------------
@@ -351,7 +352,69 @@ Route::prefix('admin')
             ->name('payments.confirm-cod');
 
 
-/*
+        /*
+|--------------------------------------------------------------------------
+| Order Management
+|--------------------------------------------------------------------------
+*/
+
+        Route::get('orders', [
+            OrderManagementController::class,
+            'index',
+        ])
+            ->middleware('permission:orders.view')
+            ->name('orders.index');
+
+        Route::get('orders/{order}', [
+            OrderManagementController::class,
+            'show',
+        ])
+            ->middleware('permission:orders.view')
+            ->whereNumber('order')
+            ->name('orders.show');
+
+        Route::post('orders/{order}/confirm', [
+            OrderManagementController::class,
+            'confirm',
+        ])
+            ->middleware('permission:orders.manage')
+            ->whereNumber('order')
+            ->name('orders.confirm');
+
+        Route::post('orders/{order}/process', [
+            OrderManagementController::class,
+            'startProcessing',
+        ])
+            ->middleware('permission:orders.manage')
+            ->whereNumber('order')
+            ->name('orders.process');
+
+        Route::post('orders/{order}/complete', [
+            OrderManagementController::class,
+            'complete',
+        ])
+            ->middleware('permission:orders.manage')
+            ->whereNumber('order')
+            ->name('orders.complete');
+
+        Route::post('orders/{order}/cancel', [
+            OrderManagementController::class,
+            'cancel',
+        ])
+            ->middleware('permission:orders.cancel')
+            ->whereNumber('order')
+            ->name('orders.cancel');
+
+        Route::get('orders/{order}/invoice', [
+            OrderManagementController::class,
+            'invoice',
+        ])
+            ->middleware('permission:orders.view')
+            ->whereNumber('order')
+            ->name('orders.invoice');
+
+
+        /*
 |--------------------------------------------------------------------------
 | Refund Management
 |--------------------------------------------------------------------------

@@ -269,6 +269,73 @@ class PaymentServiceTest extends TestCase
         );
     }
 
+    public function test_late_successful_webhook_for_cancelled_order_preserves_cancelled_status_and_reserved_coupon(): void
+    {
+        $this->order->update([
+            'status' => 'cancelled',
+        ]);
+
+        $payload = [
+            'payment_id' => $this->payment->id,
+            'transaction_id' => $this->payment->transaction_id,
+            'status' => 'paid',
+            'amount' => 900,
+            'currency' => 'BDT',
+        ];
+
+        $firstResult = $this->paymentService->handleWebhook(
+            $this->provider,
+            $payload
+        );
+
+        $secondResult = $this->paymentService->handleWebhook(
+            $this->provider,
+            $payload
+        );
+
+        $this->assertTrue($firstResult['success']);
+        $this->assertTrue($secondResult['success']);
+
+        // Gateway payment must be recorded.
+        $this->assertSame(
+            'paid',
+            $this->payment->fresh()->status
+        );
+
+        // Cancelled order must never be reopened.
+        $this->assertSame(
+            'cancelled',
+            $this->order->fresh()->status
+        );
+
+        // Actual received payment must remain visible.
+        $this->assertSame(
+            'paid',
+            $this->order->fresh()->payment_status
+        );
+
+        // Reserved coupon must not be consumed.
+        $this->assertSame(
+            CouponUsage::STATUS_RESERVED,
+            $this->couponUsage->fresh()->status
+        );
+
+        $this->assertSame(
+            0,
+            (int) $this->coupon->fresh()->usage_count
+        );
+
+        // Duplicate callback must not create duplicate coupon usage.
+        $this->assertSame(
+            0,
+            CouponUsage::query()
+                ->where('coupon_id', $this->coupon->id)
+                ->where('order_id', $this->order->id)
+                ->where('status', CouponUsage::STATUS_APPLIED)
+                ->count()
+        );
+    }
+
     public function test_failed_gateway_payment_does_not_apply_reserved_coupon(): void
     {
         $payload = [

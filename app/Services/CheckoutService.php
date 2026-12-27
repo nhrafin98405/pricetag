@@ -197,12 +197,9 @@ class CheckoutService
             |--------------------------------------------------------------------------
             */
 
-            $taxTotal = 0.00;
-            $payableSubtotal = 0.00;
-
-            foreach ($lines as $key => $line) {
+            $lines = $lines->map(function (array $line) use ($lineDiscounts) {
                 $lineDiscount = round(
-                    $lineDiscounts[$line['cart_item_id']] ?? 0,
+                    (float) ($lineDiscounts[$line['cart_item_id']] ?? 0),
                     2
                 );
 
@@ -231,27 +228,42 @@ class CheckoutService
                     )
                     : 0.00;
 
-                $lines[$key]['discount_total'] = $lineDiscount;
-                $lines[$key]['tax_total'] = $lineTax;
+                return [
+                    ...$line,
 
-                // Tax is already included in this line total.
-                $lines[$key]['line_total'] = $grossAfterDiscount;
+                    'discount_total' => $lineDiscount,
 
-                $lines[$key]['taxable_base'] = round(
-                    $grossAfterDiscount - $lineTax,
-                    2
-                );
+                    'tax_total' => $lineTax,
 
-                $taxTotal = round(
-                    $taxTotal + $lineTax,
-                    2
-                );
+                    // Tax-inclusive payable line total.
+                    'line_total' => $grossAfterDiscount,
 
-                $payableSubtotal = round(
-                    $payableSubtotal + $grossAfterDiscount,
-                    2
-                );
-            }
+                    'taxable_base' => round(
+                        $grossAfterDiscount - $lineTax,
+                        2
+                    ),
+                ];
+            });
+
+            /*
+|--------------------------------------------------------------------------
+| Calculate order-level tax and payable subtotal
+|--------------------------------------------------------------------------
+*/
+
+            $taxTotal = round(
+                $lines->sum(
+                    fn(array $line) => $line['tax_total']
+                ),
+                2
+            );
+
+            $payableSubtotal = round(
+                $lines->sum(
+                    fn(array $line) => $line['line_total']
+                ),
+                2
+            );
 
             /*
             |--------------------------------------------------------------------------

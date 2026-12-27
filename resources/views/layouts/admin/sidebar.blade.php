@@ -206,7 +206,7 @@
         @endcanany
 
         <!-- Payment & Orders Management -->
-        @canany(['orders.view','orders.manage','payments.view','payments.edit','payments.manage'])
+        @canany(['orders.view','orders.manage','orders.cancel','payments.view','payments.edit','payments.manage'])
 
         <li class="{{ request()->routeIs(
                 'admin.payment-providers.*',
@@ -223,6 +223,16 @@
             </a>
 
             <ul>
+
+                {{-- Order Management --}}
+                @can('orders.view')
+                <li class="{{ request()->routeIs('admin.orders.*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.orders.index') }}">
+                        <i class="bx bx-radio-circle"></i>
+                        Order Management
+                    </a>
+                </li>
+                @endcan
 
                 {{-- Payment Providers --}}
                 @canany(['payments.view', 'payments.edit', 'payments.manage'])
